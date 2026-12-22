@@ -1,0 +1,55 @@
+import { Link } from "react-router-dom";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { useI18n } from "@/i18n";
+
+export function RegisterPage() {
+  const { t } = useI18n();
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
+      <Card className="w-full max-w-md">
+        <CardHeader className="space-y-1">
+          <div className="mb-2 flex items-center gap-2">
+            <img src="/icon.svg" alt="" className="h-8 w-8" />
+            <span className="text-lg font-semibold">{t.brand}</span>
+          </div>
+          <CardTitle>{t.auth.createAccount}</CardTitle>
+          <CardDescription>{t.auth.registerSubtitle}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form className="space-y-4" onSubmit={(event) => event.preventDefault()}>
+            <div className="space-y-1.5">
+              <Label htmlFor="name">{t.common.fullName}</Label>
+              <Input id="name" autoComplete="name" />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="email">{t.common.email}</Label>
+              <Input id="email" type="email" autoComplete="email" placeholder="you@example.com" />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="password">{t.common.password}</Label>
+              <Input id="password" type="password" autoComplete="new-password" />
+            </div>
+            <Button type="submit" className="w-full">
+              {t.common.signUp}
+            </Button>
+            <Button type="button" variant="outline" className="w-full">
+              {t.common.continueWithGoogle}
+            </Button>
+          </form>
+          <p className="mt-4 text-center text-xs text-muted-foreground">{t.auth.day2Note}</p>
+          <p className="mt-2 text-center text-sm text-muted-foreground">
+            {t.auth.haveAccount}{" "}
+            <Link to="/login" className="font-medium text-primary hover:underline">
+              {t.common.signIn}
+            </Link>
+          </p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

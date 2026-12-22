@@ -1,0 +1,25 @@
+# Core web framework
+Django>=5.2,<6.0
+djangorestframework>=3.16,<4.0
+django-cors-headers>=4.6
+whitenoise>=6.8
+python-dotenv>=1.0
+
+# ASGI server (chat streams over SSE from the web process)
+uvicorn[standard]>=0.34
+
+# Background jobs
+celery[redis]>=5.4
+kombu[sqlalchemy]>=5.4
+sqlalchemy>=2.0
+redis>=5.2
+
+# Vector search (local sqlite-vec; deploy uses pgvector on Postgres)
+sqlite-vec>=0.1.6
+
+# Postgres driver (deploy)
+psycopg[binary]>=3.2
+
+# Deploy storage (Cloudflare R2 via S3 API) and error reporting
+django-storages[s3]>=1.14
+sentry-sdk>=2.20
