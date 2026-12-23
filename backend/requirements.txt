@@ -23,3 +23,7 @@ psycopg[binary]>=3.2
 # Deploy storage (Cloudflare R2 via S3 API) and error reporting
 django-storages[s3]>=1.14
 sentry-sdk>=2.20
+
+# Auth
+djangorestframework-simplejwt>=5.5
+google-auth>=2.36

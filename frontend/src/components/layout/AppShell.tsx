@@ -6,16 +6,18 @@ import {
   GraduationCap,
   Languages,
   LayoutDashboard,
+  LogOut,
   MessageSquare,
   Settings,
   Wallet,
   type LucideIcon,
 } from "lucide-react";
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
 
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n";
+import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 
 interface NavItem {
@@ -40,6 +42,13 @@ const MOBILE_ITEMS = NAV_ITEMS.slice(0, 5);
 
 export function AppShell() {
   const { t, lang, toggleLang } = useI18n();
+  const { user, loading, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    await logout();
+    navigate("/login");
+  };
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
@@ -69,7 +78,7 @@ export function AppShell() {
           ))}
         </nav>
         <div className="border-t border-border p-4 text-xs text-muted-foreground">
-          v0.1.0 · Day 1
+          v0.1.0 · Day 2
         </div>
       </aside>
 
@@ -79,16 +88,29 @@ export function AppShell() {
             <img src="/icon.svg" alt="" className="h-7 w-7" />
             <span className="font-semibold">{t.brand}</span>
           </div>
-          <div className="hidden text-sm text-muted-foreground md:block">{t.tagline}</div>
+          <div className="hidden text-sm text-muted-foreground md:block">
+            {user ? user.email : t.tagline}
+          </div>
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="sm" onClick={toggleLang} aria-label="Toggle language">
               <Languages className="h-4 w-4" />
               <span>{lang === "en" ? "বাং" : "EN"}</span>
             </Button>
             <ThemeToggle />
-            <Button variant="outline" size="sm">
-              {t.common.signIn}
-            </Button>
+            {loading ? null : user ? (
+              <>
+                <span className="hidden text-sm text-muted-foreground md:inline">
+                  {user.email}
+                </span>
+                <Button variant="ghost" size="icon" onClick={handleLogout} aria-label="Sign out">
+                  <LogOut className="h-4 w-4" />
+                </Button>
+              </>
+            ) : (
+              <Button variant="outline" size="sm" onClick={() => navigate("/login")}>
+                {t.common.signIn}
+              </Button>
+            )}
           </div>
         </header>
 
