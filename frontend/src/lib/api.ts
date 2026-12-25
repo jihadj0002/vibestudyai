@@ -311,3 +311,128 @@ export function undoLastTopicProgress(topicId: number): Promise<TopicProgressDat
     method: "POST",
   });
 }
+
+// --- Chat ---
+
+export type ChatPower = "auto" | "low" | "medium" | "high";
+export type MessageRole = "system" | "user" | "assistant";
+export type MessageStatus = "pending" | "streaming" | "complete" | "stopped" | "error";
+
+export interface ConversationData {
+  id: number;
+  title: string;
+  course: number | null;
+  course_name: string;
+  topic: number | null;
+  topic_name: string;
+  power: ChatPower;
+  current_leaf: number | null;
+  last_message_at: string | null;
+  preview: string;
+  message_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MessageSiblingData {
+  id: number;
+  role: MessageRole;
+  preview: string;
+  created_at: string;
+}
+
+export interface MessageData {
+  id: number;
+  conversation: number;
+  parent: number | null;
+  role: MessageRole;
+  content: string;
+  status: MessageStatus;
+  model_id: string;
+  provider: string;
+  prompt_tokens: number;
+  completion_tokens: number;
+  cost_usd: string;
+  credits: string | null;
+  error: string;
+  siblings: MessageSiblingData[];
+  sibling_index: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ConversationDetailData extends ConversationData {
+  messages: MessageData[];
+  leaf: number | null;
+}
+
+export interface ChatResponse {
+  conversation: ConversationData;
+  user_message: MessageData | null;
+  assistant_message: MessageData;
+  stream_url: string;
+}
+
+export interface ChatRequest {
+  conversation?: number;
+  content?: string;
+  parent?: number | null;
+  edit_of?: number;
+  regenerate?: number;
+  power?: ChatPower;
+  course?: number | null;
+  topic?: number | null;
+  title?: string;
+}
+
+export function fetchConversations(): Promise<ConversationData[]> {
+  return apiFetch<ConversationData[]>("/api/v1/conversations/");
+}
+
+export function createConversation(data: {
+  title?: string;
+  course?: number | null;
+  topic?: number | null;
+  power?: ChatPower;
+}): Promise<ConversationData> {
+  return apiFetch<ConversationData>("/api/v1/conversations/", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export function fetchConversation(id: number, leaf?: number | null): Promise<ConversationDetailData> {
+  const suffix = leaf !== undefined && leaf !== null ? `?leaf=${leaf}` : "";
+  return apiFetch<ConversationDetailData>(`/api/v1/conversations/${id}/${suffix}`);
+}
+
+export function updateConversation(
+  id: number,
+  data: Partial<Pick<ConversationData, "title" | "course" | "topic" | "power">>,
+): Promise<ConversationData> {
+  return apiFetch<ConversationData>(`/api/v1/conversations/${id}/`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+}
+
+export function deleteConversation(id: number): Promise<void> {
+  return apiFetch<void>(`/api/v1/conversations/${id}/`, { method: "DELETE" });
+}
+
+export function sendChat(data: ChatRequest): Promise<ChatResponse> {
+  return apiFetch<ChatResponse>("/api/v1/ai/chat/", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export function stopMessage(id: number): Promise<{ message: MessageData }> {
+  return apiFetch<{ message: MessageData }>(`/api/v1/ai/messages/${id}/stop/`, {
+    method: "POST",
+  });
+}
+
+export function streamUrlFor(messageId: number): string {
+  return `/api/v1/ai/stream/${messageId}/`;
+}

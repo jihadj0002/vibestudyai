@@ -97,6 +97,52 @@ interface Messages {
       completed: string;
     };
   };
+  chat: {
+    title: string;
+    subtitle: string;
+    conversations: string;
+    newChat: string;
+    noConversations: string;
+    noConversationsHint: string;
+    emptyTitle: string;
+    emptyHint: string;
+    inputPlaceholder: string;
+    send: string;
+    stop: string;
+    stopping: string;
+    regenerate: string;
+    editingMessage: string;
+    edit: string;
+    saveEdit: string;
+    cancelEdit: string;
+    thinking: string;
+    statuses: {
+      pending: string;
+      streaming: string;
+      complete: string;
+      stopped: string;
+      error: string;
+    };
+    delete: string;
+    confirmDelete: string;
+    previousBranch: string;
+    nextBranch: string;
+    power: string;
+    powers: {
+      auto: string;
+      low: string;
+      medium: string;
+      high: string;
+    };
+    course: string;
+    noCourse: string;
+    topic: string;
+    noTopic: string;
+    loading: string;
+    notFound: string;
+    notFoundHint: string;
+    errorFallback: string;
+  };
   placeholder: {
     comingSoon: string;
   };
@@ -143,7 +189,7 @@ const messages: Record<Lang, Messages> = {
       unreachable: "Backend unreachable — start the API with `make dev`.",
       nextTitle: "What's next",
       nextBody:
-        "Day 4 adds the AI gateway: provider adapters, key pool, routing and usage logging.",
+        "Day 5 adds context-aware chat with streaming, maths rendering and branching.",
       checks: "Subsystem checks",
     },
     courses: {
@@ -202,6 +248,52 @@ const messages: Record<Lang, Messages> = {
         completed: "Completed",
       },
     },
+    chat: {
+      title: "Chat",
+      subtitle: "Ask questions, follow worked examples and branch a conversation when you want a different explanation.",
+      conversations: "Conversations",
+      newChat: "New chat",
+      noConversations: "No conversations yet",
+      noConversationsHint: "Start a chat and it will appear here.",
+      emptyTitle: "Start a conversation",
+      emptyHint: "Pick a course if you want context, choose an AI power, and send your first question.",
+      inputPlaceholder: "Ask anything about your course…",
+      send: "Send",
+      stop: "Stop",
+      stopping: "Stopping…",
+      regenerate: "Regenerate",
+      editingMessage: "Editing message",
+      edit: "Edit",
+      saveEdit: "Save & regenerate",
+      cancelEdit: "Cancel",
+      thinking: "Thinking…",
+      statuses: {
+        pending: "Pending",
+        streaming: "Streaming",
+        complete: "Complete",
+        stopped: "Stopped",
+        error: "Error",
+      },
+      delete: "Delete conversation",
+      confirmDelete: "Delete this conversation and all its branches?",
+      previousBranch: "Previous branch",
+      nextBranch: "Next branch",
+      power: "AI power",
+      powers: {
+        auto: "Auto",
+        low: "Low",
+        medium: "Medium",
+        high: "High",
+      },
+      course: "Course",
+      noCourse: "No course",
+      topic: "Topic",
+      noTopic: "No topic",
+      loading: "Loading…",
+      notFound: "Conversation not found.",
+      notFoundHint: "It may have been deleted, or you may not have access to it.",
+      errorFallback: "Request failed",
+    },
     placeholder: {
       comingSoon: "This module is scaffolded and arrives in a later day of the plan.",
     },
@@ -244,7 +336,7 @@ const messages: Record<Lang, Messages> = {
       checking: "যাচাই হচ্ছে…",
       unreachable: "ব্যাকএন্ডে পৌঁছানো যাচ্ছে না — `make dev` চালান।",
       nextTitle: "পরবর্তী ধাপ",
-      nextBody: "চতুর্থ দিনে AI গেটওয়ে যোগ হবে: প্রোভাইডার অ্যাডাপ্টার, কী পুল, রাউটিং ও ব্যবহারের হিসাব।",
+      nextBody: "পঞ্চম দিনে স্ট্রিমিং, গণিত রেন্ডারিং ও শাখাসহ প্রসঙ্গ-সচেতন চ্যাট যোগ হবে।",
       checks: "সাবসিস্টেম যাচাই",
     },
     courses: {
@@ -301,6 +393,52 @@ const messages: Record<Lang, Messages> = {
         understood: "বুঝেছি",
         completed: "সম্পন্ন",
       },
+    },
+    chat: {
+      title: "চ্যাট",
+      subtitle: "প্রশ্ন করুন, উদাহরণসহ সমাধান দেখুন এবং ভিন্ন ব্যাখ্যা চাইলে কথোপকথনের নতুন শাখা তৈরি করুন।",
+      conversations: "কথোপকথন",
+      newChat: "নতুন চ্যাট",
+      noConversations: "এখনও কোনো কথোপকথন নেই",
+      noConversationsHint: "চ্যাট শুরু করুন, এটি এখানে দেখা যাবে।",
+      emptyTitle: "কথোপকথন শুরু করুন",
+      emptyHint: "প্রসঙ্গ যোগ করতে কোর্স বেছে নিন, AI শক্তি নির্বাচন করুন এবং প্রথম প্রশ্ন পাঠান।",
+      inputPlaceholder: "আপনার কোর্স সম্পর্কে যেকোনো কিছু জিজ্ঞাসা করুন…",
+      send: "পাঠান",
+      stop: "থামান",
+      stopping: "থামানো হচ্ছে…",
+      regenerate: "পুনরায় তৈরি",
+      editingMessage: "বার্তা সম্পাদনা",
+      edit: "সম্পাদনা",
+      saveEdit: "সংরক্ষণ ও পুনরায় তৈরি",
+      cancelEdit: "বাতিল",
+      thinking: "ভাবছে…",
+      statuses: {
+        pending: "অপেক্ষমাণ",
+        streaming: "স্ট্রিম হচ্ছে",
+        complete: "সম্পন্ন",
+        stopped: "থামানো হয়েছে",
+        error: "ত্রুটি",
+      },
+      delete: "কথোপকথন মুছুন",
+      confirmDelete: "এই কথোপকথন ও এর সব শাখা মুছে ফেলবেন?",
+      previousBranch: "আগের শাখা",
+      nextBranch: "পরের শাখা",
+      power: "AI শক্তি",
+      powers: {
+        auto: "স্বয়ংক্রিয়",
+        low: "কম",
+        medium: "মাঝারি",
+        high: "বেশি",
+      },
+      course: "কোর্স",
+      noCourse: "কোর্স নেই",
+      topic: "টপিক",
+      noTopic: "টপিক নেই",
+      loading: "লোড হচ্ছে…",
+      notFound: "কথোপকথন পাওয়া যায়নি।",
+      notFoundHint: "এটি মুছে ফেলা হতে পারে, অথবা আপনার প্রবেশাধিকার নেই।",
+      errorFallback: "অনুরোধ ব্যর্থ হয়েছে",
     },
     placeholder: {
       comingSoon: "এই মডিউলের কাঠামো তৈরি হয়েছে, প্ল্যানের পরবর্তী দিনে এটি যুক্ত হবে।",

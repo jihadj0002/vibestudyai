@@ -189,6 +189,9 @@ USAGE_USD_TO_BDT = os.environ.get("USAGE_USD_TO_BDT", "130")
 SERVICE_FEE_PERCENT = os.environ.get("SERVICE_FEE_PERCENT", "10")
 AI_KEY_COOLDOWN_SECONDS = int(os.environ.get("AI_KEY_COOLDOWN_SECONDS", "300"))
 AI_REQUEST_TIMEOUT_SECONDS = int(os.environ.get("AI_REQUEST_TIMEOUT_SECONDS", "60"))
+# Chat streaming (Day 5). Background generation keeps running if the client drops.
+CHAT_GENERATION_BACKGROUND = env_bool("CHAT_GENERATION_BACKGROUND", True)
+CHAT_STREAM_TIMEOUT_SECONDS = int(os.environ.get("CHAT_STREAM_TIMEOUT_SECONDS", "300"))
 
 # Frontend (Vite dev server) origins. On deploy Django serves the built frontend,
 # but these are also needed for an optional Firebase Hosting frontend.

@@ -19,6 +19,9 @@ DATABASES = {
             "init_command": "PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;",
             "transaction_mode": "IMMEDIATE",
         },
+        "TEST": {
+            "NAME": BASE_DIR / "test_db.sqlite3",
+        },
     }
 }
 

@@ -76,3 +76,14 @@
       sans-serif;
   }
 }
+
+.markdown pre code.hljs {
+  background: transparent;
+  padding: 0;
+}
+
+.markdown .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}

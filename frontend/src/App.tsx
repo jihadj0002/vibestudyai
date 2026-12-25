@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AppShell } from "@/components/layout/AppShell";
 import { I18nProvider } from "@/i18n";
 import { AuthProvider } from "@/lib/auth";
+import { ChatPage } from "@/pages/ChatPage";
 import { CourseDetailPage } from "@/pages/CourseDetailPage";
 import { CoursesPage } from "@/pages/CoursesPage";
 import { HomePage } from "@/pages/HomePage";
@@ -20,10 +21,8 @@ export function App() {
           <Routes>
             <Route element={<AppShell />}>
               <Route index element={<HomePage />} />
-              <Route
-                path="chat"
-                element={<PlaceholderPage title="Chat" description="Context-aware academic conversations." />}
-              />
+              <Route path="chat" element={<ChatPage />} />
+              <Route path="chat/:id" element={<ChatPage />} />
               <Route path="courses" element={<CoursesPage />} />
               <Route path="courses/:id" element={<CourseDetailPage />} />
               <Route
