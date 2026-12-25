@@ -237,12 +237,12 @@ run. "Gate" is the manual check.
 - Gate: create the Numerical Methods topic tree from the SRS; a second user cannot see it.
 
 **Day 4: AI gateway**
-- [ ] Provider interface; OpenRouter and Mock adapters; streaming.
-- [ ] Key pool: round-robin, cooldown, retry on next key, per-key counters.
-- [ ] AIModel and ModelRoute tables with seed data; fallback chain; timeouts.
-- [ ] Cost calculation from usage; AIRequest logging.
-- [ ] Embedding call through the same gateway.
-- Gate: a script streams a reply through each tier; killing a key fails over.
+- [x] Provider interface; OpenRouter and Mock adapters; streaming.
+- [x] Key pool: round-robin, cooldown, retry on next key, per-key counters.
+- [x] AIModel and ModelRoute tables with seed data; fallback chain; timeouts.
+- [x] Cost calculation from usage; AIRequest logging.
+- [x] Embedding call through the same gateway.
+- Gate: a script streams a reply through each tier; killing a key fails over (`make gateway-check`).
 
 **Day 5: chat**
 - [ ] Conversation and Message tree (parent pointer for branches).
@@ -491,3 +491,4 @@ In suggested order:
 | 1   | 2026-12-22 | Done | Full scaffold: Django config split, 13 apps, sqlite-vec/FTS5, Celery with SQLite broker, health endpoint all green, JSON logging, Makefile, pytest/ruff/vitest, frontend skeleton (Vite+React+TS+Tailwind+v4+shadcn-style), PWA manifest, EN/BN i18n, theme toggle, responsive layout, auth pages. All wheels OK on Python 3.14.4. |
 | 2   | 2026-12-22 | Done | Accounts: Custom User model (email login, roles), EmailAuthBackend, StudentProfile + AcademicAffiliation models with completeness hints, JWT in httpOnly cookies (CookieJWTAuthentication), register/login/logout/refresh/me/profile/password-reset/email-verify/Google-sign-in API endpoints, DRF throttling per scope (anon/user/register/password_reset/google_login/refresh), cache-backed failed-login lockout (5 failures / 15 min, per email, `Retry-After`), 21 accounts tests (31 total + 1 skipped). Frontend: AuthContext provider, LoginPage/RegisterPage wired to API, SettingsPage with profile editor, AppShell shows user email + sign-out. Google sign-in endpoint ready (returns 501 until GOOGLE_OAUTH_CLIENT_ID is set; owner provides credentials at deploy; frontend button disabled until then). Ruff clean across backend. |
 | 3   | 2026-12-25 | Done | Academic structure: shared ownership base (`core.models.OwnershipQuerySet`/`OwnedModel`; scoped querysets on courses, topics, progress), catalogue models (University, Department, AcademicProgram, Semester, Faculty, CourseOffering) + `Course` (personal owned or catalogue shared, optional offering FK with field inheritance), `StudentCourse` selection, nested `CourseTopic` tree (parent/position; cycle and cross-course validation), `TopicPrerequisite`, `CrossCourseTopicLink`; `TopicProgress` per-user status + append-only `TopicProgressEvent` history with undo; services for course duplication (tree + prerequisites), progress summaries and topic rows; REST API under `/api/v1/academic/` (courses CRUD/duplicate, topics, prerequisites, progress/undo, topic-links, catalogue search/select/unselect); 20 academic tests (51 passed + 1 skipped total); ruff + format clean. Frontend: `CoursesPage` (my courses, create, catalogue search/select), `CourseDetailPage` (overview, progress, materials placeholder, edit/delete/duplicate), recursive `TopicTree` (expand, add subtopic, rename, delete, status select, prerequisites), academic API client + helpers with vitest tests (6 passed), production build green. Gate: Numerical Methods 13-topic tree from SRS created and isolated per user in tests. |
+| 4   | 2026-12-25 | Done | AI gateway (`ai_engine`): `AIModel`, `ModelRoute` + `ModelRouteFallback`, `ProviderKey` (fingerprint-only), singleton `GatewayConfig`, `AIRequest` log; 15 tasks x 3 tiers seeded mock by default and switchable to OpenRouter via `seed_gateway --provider auto`; adapters for OpenRouter, Ollama and deterministic Mock (with `fail-*` key injection), stdlib HTTP + SSE streaming; `KeyPool` env sync, round-robin rotation, 401/402/429 cooldown with Retry-After, per-key counters; routing with Auto complexity resolution, fallback chains, timeouts and disabled-model skipping; USD-per-million cost + credits (rate + fee precedence); `Gateway.complete/stream/embed` with key and model failover and per-attempt logging; Django admin for models/routes/keys/config/call log. 41 gateway tests (92 passed + 1 skipped total); ruff + format clean. Gate: `backend/scripts/ai_gateway_check.py` (`make gateway-check`) streams low/medium/high tiers, verifies embedding call, and proves key-0 429 fails over to key 1 in mock mode. |

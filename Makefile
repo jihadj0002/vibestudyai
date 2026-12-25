@@ -6,7 +6,7 @@ SHELL := /bin/bash
 PY := $(shell if [ -x "$(CURDIR)/.venv/bin/python" ]; then echo "$(CURDIR)/.venv/bin/python"; else echo python3; fi)
 NPM := npm
 
-.PHONY: help dev api worker beat frontend install migrate test lint eval seed build check health clean
+.PHONY: help dev api worker beat frontend install migrate test lint eval seed build check health gateway-check clean
 
 help:
 	@echo "VibeStudyAI targets:"
@@ -14,6 +14,7 @@ help:
 	@echo "  make test     Run backend (pytest) and frontend (vitest) tests"
 	@echo "  make lint     Run ruff on the backend"
 	@echo "  make check    Dependency wheel check + sqlite-vec/FTS5 check"
+	@echo "  make gateway-check  Day 4 AI gateway gate (tier streaming + key failover)"
 	@echo "  make migrate  Apply Django migrations"
 	@echo "  make health   Query /api/v1/health/"
 	@echo "  make build    Build the frontend production bundle"
@@ -63,6 +64,9 @@ lint:
 
 check:
 	$(PY) backend/scripts/check_deps.py
+
+gateway-check:
+	$(PY) backend/scripts/ai_gateway_check.py
 
 health:
 	$(PY) -c "import json, urllib.request; print(json.dumps(json.load(urllib.request.urlopen('http://localhost:8000/api/v1/health/')), indent=2))"

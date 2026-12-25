@@ -177,6 +177,19 @@ LOGIN_FAILURE_WINDOW_SECONDS = int(os.environ.get("LOGIN_FAILURE_WINDOW_SECONDS"
 GOOGLE_OAUTH_CLIENT_ID = os.environ.get("GOOGLE_OAUTH_CLIENT_ID", "")
 GOOGLE_OAUTH_CLIENT_SECRET = os.environ.get("GOOGLE_OAUTH_CLIENT_SECRET", "")
 
+# AI gateway (Day 4). Keys live in env only; ProviderKey stores fingerprints/counters.
+OPENROUTER_API_KEYS = env_list("OPENROUTER_API_KEYS")
+OPENROUTER_BASE_URL = os.environ.get("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1")
+OPENROUTER_SITE_URL = os.environ.get("OPENROUTER_SITE_URL", "")
+OPENROUTER_APP_NAME = os.environ.get("OPENROUTER_APP_NAME", "VibeStudyAI")
+OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
+EMBEDDING_MODEL = os.environ.get("EMBEDDING_MODEL", "")
+MOCK_API_KEYS = env_list("MOCK_API_KEYS", "mock-key-1,mock-key-2")
+USAGE_USD_TO_BDT = os.environ.get("USAGE_USD_TO_BDT", "130")
+SERVICE_FEE_PERCENT = os.environ.get("SERVICE_FEE_PERCENT", "10")
+AI_KEY_COOLDOWN_SECONDS = int(os.environ.get("AI_KEY_COOLDOWN_SECONDS", "300"))
+AI_REQUEST_TIMEOUT_SECONDS = int(os.environ.get("AI_REQUEST_TIMEOUT_SECONDS", "60"))
+
 # Frontend (Vite dev server) origins. On deploy Django serves the built frontend,
 # but these are also needed for an optional Firebase Hosting frontend.
 CORS_ALLOWED_ORIGINS = env_list(
