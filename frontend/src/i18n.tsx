@@ -32,7 +32,6 @@ interface Messages {
     registerSubtitle: string;
     noAccount: string;
     haveAccount: string;
-    day2Note: string;
   };
   home: {
     title: string;
@@ -43,6 +42,60 @@ interface Messages {
     nextTitle: string;
     nextBody: string;
     checks: string;
+  };
+  courses: {
+    title: string;
+    subtitle: string;
+    myCourses: string;
+    catalogue: string;
+    catalogueHint: string;
+    searchCatalogue: string;
+    createCourse: string;
+    courseName: string;
+    courseCode: string;
+    description: string;
+    create: string;
+    creating: string;
+    noCourses: string;
+    noCoursesHint: string;
+    noCatalogue: string;
+    topics: string;
+    noTopics: string;
+    addTopic: string;
+    topicTitle: string;
+    add: string;
+    addSubtopic: string;
+    rename: string;
+    delete: string;
+    save: string;
+    cancel: string;
+    duplicate: string;
+    duplicating: string;
+    edit: string;
+    overview: string;
+    materials: string;
+    materialsHint: string;
+    personal: string;
+    catalogueBadge: string;
+    select: string;
+    selected: string;
+    remove: string;
+    studied: string;
+    completed: string;
+    back: string;
+    loading: string;
+    notFound: string;
+    progress: string;
+    confirmDeleteTopic: string;
+    confirmDeleteCourse: string;
+    statuses: {
+      not_started: string;
+      learning: string;
+      practicing: string;
+      needs_revision: string;
+      understood: string;
+      completed: string;
+    };
   };
   placeholder: {
     comingSoon: string;
@@ -80,17 +133,74 @@ const messages: Record<Lang, Messages> = {
       registerSubtitle: "Start studying on your own terms — no university required.",
       noAccount: "New to VibeStudyAI?",
       haveAccount: "Already have an account?",
-      day2Note: "Account authentication lands on Day 2. This is a UI preview.",
     },
     home: {
-      title: "Day 1 scaffold is live",
-      subtitle: "Backend, worker, beat and frontend are wired together. System health updates below.",
+      title: "Your academic workspace is live",
+      subtitle:
+        "Accounts, courses and topic progress are wired together. System health updates below.",
       systemStatus: "System status",
       checking: "Checking…",
       unreachable: "Backend unreachable — start the API with `make dev`.",
       nextTitle: "What's next",
-      nextBody: "Day 2 adds accounts, roles and the full auth flow. Use the sidebar to explore the app shell.",
+      nextBody:
+        "Day 4 adds the AI gateway: provider adapters, key pool, routing and usage logging.",
       checks: "Subsystem checks",
+    },
+    courses: {
+      title: "Courses",
+      subtitle:
+        "Your personal courses and the shared course catalogue. Select a catalogue course or create your own.",
+      myCourses: "My courses",
+      catalogue: "Course catalogue",
+      catalogueHint:
+        "Official courses already in the system. Select one to track it and your progress.",
+      searchCatalogue: "Search catalogue…",
+      createCourse: "Create a course",
+      courseName: "Course name",
+      courseCode: "Course code (optional)",
+      description: "Description (optional)",
+      create: "Create course",
+      creating: "Creating…",
+      noCourses: "No courses yet",
+      noCoursesHint: "Create a personal course or select one from the catalogue.",
+      noCatalogue: "No catalogue courses available yet.",
+      topics: "Topics",
+      noTopics: "No topics yet. Add the first topic to start building your course structure.",
+      addTopic: "Add topic",
+      topicTitle: "Topic title",
+      add: "Add",
+      addSubtopic: "Add subtopic",
+      rename: "Rename",
+      delete: "Delete",
+      save: "Save",
+      cancel: "Cancel",
+      duplicate: "Duplicate",
+      duplicating: "Duplicating…",
+      edit: "Edit course",
+      overview: "Overview",
+      materials: "Materials",
+      materialsHint: "Uploads, extracted text and searchable materials arrive on Day 8.",
+      personal: "Personal",
+      catalogueBadge: "Catalogue",
+      select: "Select",
+      selected: "Selected",
+      remove: "Remove",
+      studied: "studied",
+      completed: "completed",
+      back: "Back to courses",
+      loading: "Loading…",
+      notFound: "Course not found.",
+      progress: "Progress",
+      confirmDeleteTopic: "Delete this topic and its subtopics?",
+      confirmDeleteCourse: "Delete this course and all its topics?",
+      statuses: {
+        not_started: "Not started",
+        learning: "Learning",
+        practicing: "Practicing",
+        needs_revision: "Needs revision",
+        understood: "Understood",
+        completed: "Completed",
+      },
     },
     placeholder: {
       comingSoon: "This module is scaffolded and arrives in a later day of the plan.",
@@ -126,17 +236,71 @@ const messages: Record<Lang, Messages> = {
       registerSubtitle: "বিশ্ববিদ্যালয় ছাড়াই নিজের মতো পড়াশোনা শুরু করুন।",
       noAccount: "VibeStudyAI-তে নতুন?",
       haveAccount: "আগেই অ্যাকাউন্ট আছে?",
-      day2Note: "অ্যাকাউন্ট অথেন্টিকেশন দ্বিতীয় দিনে যোগ হবে। এটি একটি UI প্রিভিউ।",
     },
     home: {
-      title: "প্রথম দিনের কাঠামো চালু হয়েছে",
-      subtitle: "ব্যাকএন্ড, ওয়ার্কার, বিট ও ফ্রন্টএন্ড সংযুক্ত। নিচে সিস্টেমের স্বাস্থ্য দেখুন।",
+      title: "আপনার একাডেমিক ওয়ার্কস্পেস চালু হয়েছে",
+      subtitle: "অ্যাকাউন্ট, কোর্স ও টপিকের অগ্রগতি সংযুক্ত হয়েছে। নিচে সিস্টেমের স্বাস্থ্য দেখুন।",
       systemStatus: "সিস্টেম স্ট্যাটাস",
       checking: "যাচাই হচ্ছে…",
       unreachable: "ব্যাকএন্ডে পৌঁছানো যাচ্ছে না — `make dev` চালান।",
       nextTitle: "পরবর্তী ধাপ",
-      nextBody: "দ্বিতীয় দিনে অ্যাকাউন্ট, রোল ও সম্পূর্ণ অথেন্টিকেশন ফ্লো যোগ হবে।",
+      nextBody: "চতুর্থ দিনে AI গেটওয়ে যোগ হবে: প্রোভাইডার অ্যাডাপ্টার, কী পুল, রাউটিং ও ব্যবহারের হিসাব।",
       checks: "সাবসিস্টেম যাচাই",
+    },
+    courses: {
+      title: "কোর্স",
+      subtitle:
+        "আপনার ব্যক্তিগত কোর্স এবং শেয়ার্ড কোর্স ক্যাটালগ। ক্যাটালগ থেকে কোর্স বেছে নিন বা নিজের কোর্স তৈরি করুন।",
+      myCourses: "আমার কোর্স",
+      catalogue: "কোর্স ক্যাটালগ",
+      catalogueHint: "সিস্টেমে থাকা অফিসিয়াল কোর্স। অগ্রগতি ট্র্যাক করতে একটি কোর্স নির্বাচন করুন।",
+      searchCatalogue: "ক্যাটালগে খুঁজুন…",
+      createCourse: "নতুন কোর্স তৈরি করুন",
+      courseName: "কোর্সের নাম",
+      courseCode: "কোর্স কোড (ঐচ্ছিক)",
+      description: "বিবরণ (ঐচ্ছিক)",
+      create: "কোর্স তৈরি করুন",
+      creating: "তৈরি হচ্ছে…",
+      noCourses: "এখনও কোনো কোর্স নেই",
+      noCoursesHint: "একটি ব্যক্তিগত কোর্স তৈরি করুন বা ক্যাটালগ থেকে একটি নির্বাচন করুন।",
+      noCatalogue: "এখনও কোনো ক্যাটালগ কোর্স নেই।",
+      topics: "টপিক",
+      noTopics: "এখনও কোনো টপিক নেই। কোর্সের কাঠামো তৈরি করতে প্রথম টপিক যোগ করুন।",
+      addTopic: "টপিক যোগ করুন",
+      topicTitle: "টপিকের নাম",
+      add: "যোগ করুন",
+      addSubtopic: "সাবটপিক যোগ করুন",
+      rename: "নাম বদলান",
+      delete: "মুছুন",
+      save: "সংরক্ষণ",
+      cancel: "বাতিল",
+      duplicate: "কপি করুন",
+      duplicating: "কপি হচ্ছে…",
+      edit: "কোর্স সম্পাদনা",
+      overview: "পরিক্রমা",
+      materials: "ম্যাটেরিয়াল",
+      materialsHint: "আপলোড, এক্সট্র্যাক্ট করা টেক্সট ও অনুসন্ধানযোগ্য ম্যাটেরিয়াল অষ্টম দিনে যোগ হবে।",
+      personal: "ব্যক্তিগত",
+      catalogueBadge: "ক্যাটালগ",
+      select: "নির্বাচন করুন",
+      selected: "নির্বাচিত",
+      remove: "সরান",
+      studied: "অধ্যয়ন হয়েছে",
+      completed: "সম্পন্ন",
+      back: "কোর্স তালিকায় ফিরুন",
+      loading: "লোড হচ্ছে…",
+      notFound: "কোর্স পাওয়া যায়নি।",
+      progress: "অগ্রগতি",
+      confirmDeleteTopic: "এই টপিক ও এর সাবটপিক মুছে ফেলবেন?",
+      confirmDeleteCourse: "এই কোর্স ও এর সব টপিক মুছে ফেলবেন?",
+      statuses: {
+        not_started: "শুরু হয়নি",
+        learning: "শিখছি",
+        practicing: "অনুশীলন",
+        needs_revision: "রিভিশন দরকার",
+        understood: "বুঝেছি",
+        completed: "সম্পন্ন",
+      },
     },
     placeholder: {
       comingSoon: "এই মডিউলের কাঠামো তৈরি হয়েছে, প্ল্যানের পরবর্তী দিনে এটি যুক্ত হবে।",

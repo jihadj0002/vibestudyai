@@ -130,3 +130,184 @@ export async function fetchHealth(): Promise<HealthResponse> {
   }
   return (await response.json()) as HealthResponse;
 }
+
+// --- Academic ---
+
+export type TopicStatusKey =
+  | "not_started"
+  | "learning"
+  | "practicing"
+  | "needs_revision"
+  | "understood"
+  | "completed";
+
+export interface CourseProgress {
+  total: number;
+  studied: number;
+  completed: number;
+  counts: Record<TopicStatusKey, number>;
+  percent: number;
+}
+
+export interface CourseData {
+  id: number;
+  owner: number | null;
+  is_catalogue: boolean;
+  is_selected: boolean;
+  offering: number | null;
+  name: string;
+  code: string;
+  description: string;
+  credit_hours: string | null;
+  objectives: string;
+  outline: string;
+  university: number | null;
+  department: number | null;
+  academic_program: number | null;
+  semester: number | null;
+  faculty: number | null;
+  topic_count: number;
+  progress: CourseProgress;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TopicData {
+  id: number;
+  parent: number | null;
+  title: string;
+  description: string;
+  position: number;
+  status: TopicStatusKey;
+  confidence: number;
+  updated_by: string;
+  prerequisites: number[];
+}
+
+export interface CourseDetailData extends CourseData {
+  topics: TopicData[];
+}
+
+export interface TopicProgressEventData {
+  id: number;
+  from_status: string;
+  to_status: TopicStatusKey;
+  actor: string;
+  note: string;
+  created_at: string;
+}
+
+export interface TopicProgressData {
+  topic: number;
+  status: TopicStatusKey;
+  confidence: number;
+  updated_by: string;
+  updated_at: string | null;
+  history: TopicProgressEventData[];
+}
+
+export function fetchCourses(): Promise<CourseData[]> {
+  return apiFetch<CourseData[]>("/api/v1/academic/courses/");
+}
+
+export function createCourse(data: {
+  name: string;
+  code?: string;
+  description?: string;
+  offering?: number | null;
+}): Promise<CourseData> {
+  return apiFetch<CourseData>("/api/v1/academic/courses/", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export function fetchCourse(id: number): Promise<CourseDetailData> {
+  return apiFetch<CourseDetailData>(`/api/v1/academic/courses/${id}/`);
+}
+
+export function updateCourse(
+  id: number,
+  data: Partial<Pick<CourseData, "name" | "code" | "description" | "objectives" | "outline">>,
+): Promise<CourseData> {
+  return apiFetch<CourseData>(`/api/v1/academic/courses/${id}/`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+}
+
+export function deleteCourse(id: number): Promise<void> {
+  return apiFetch<void>(`/api/v1/academic/courses/${id}/`, { method: "DELETE" });
+}
+
+export function duplicateCourse(id: number, name?: string): Promise<CourseData> {
+  return apiFetch<CourseData>(`/api/v1/academic/courses/${id}/duplicate/`, {
+    method: "POST",
+    body: JSON.stringify(name ? { name } : {}),
+  });
+}
+
+export function fetchCatalogue(query?: string): Promise<CourseData[]> {
+  const suffix = query ? `?q=${encodeURIComponent(query)}` : "";
+  return apiFetch<CourseData[]>(`/api/v1/academic/catalogue/${suffix}`);
+}
+
+export function selectCatalogueCourse(id: number): Promise<{ course: number; is_selected: boolean }> {
+  return apiFetch<{ course: number; is_selected: boolean }>(
+    `/api/v1/academic/catalogue/${id}/select/`,
+    { method: "POST" },
+  );
+}
+
+export function unselectCatalogueCourse(
+  id: number,
+): Promise<{ course: number; is_selected: boolean }> {
+  return apiFetch<{ course: number; is_selected: boolean }>(
+    `/api/v1/academic/catalogue/${id}/select/`,
+    { method: "DELETE" },
+  );
+}
+
+export function fetchCourseTopics(courseId: number): Promise<TopicData[]> {
+  return apiFetch<TopicData[]>(`/api/v1/academic/courses/${courseId}/topics/`);
+}
+
+export function createTopic(
+  courseId: number,
+  data: { title: string; parent?: number | null; description?: string; position?: number },
+): Promise<TopicData> {
+  return apiFetch<TopicData>(`/api/v1/academic/courses/${courseId}/topics/`, {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export function updateTopic(
+  topicId: number,
+  data: Partial<Pick<TopicData, "title" | "description" | "parent" | "position">>,
+): Promise<TopicData> {
+  return apiFetch<TopicData>(`/api/v1/academic/topics/${topicId}/`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+}
+
+export function deleteTopic(topicId: number): Promise<void> {
+  return apiFetch<void>(`/api/v1/academic/topics/${topicId}/`, { method: "DELETE" });
+}
+
+export function setTopicProgress(
+  topicId: number,
+  data: { status: TopicStatusKey; confidence?: number | null; note?: string },
+): Promise<TopicProgressData> {
+  return apiFetch<TopicProgressData>(`/api/v1/academic/topics/${topicId}/progress/`, {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export function undoLastTopicProgress(topicId: number): Promise<TopicProgressData> {
+  return apiFetch<TopicProgressData>(`/api/v1/academic/topics/${topicId}/progress/undo/`, {
+    method: "POST",
+  });
+}

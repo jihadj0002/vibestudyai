@@ -211,29 +211,29 @@ run. "Gate" is the manual check.
 ### Week 1: foundation
 
 **Day 1: scaffold**
-- [ ] Git repo, backend and frontend skeletons, `.env.example`, Makefile.
-- [ ] Settings split and `APP_ENV` switch; Redis auto-detect with fallback.
-- [ ] Celery worker and beat on the local broker; a sample task.
-- [ ] JSON logging with request IDs; `/api/v1/health/` (DB, broker, cache, storage).
-- [ ] pytest, ruff, vitest; dependency wheel check for the Python version.
-- [ ] Confirm sqlite-vec and FTS5 load; confirm embedding option.
+- [x] Git repo, backend and frontend skeletons, `.env.example`, Makefile.
+- [x] Settings split and `APP_ENV` switch; Redis auto-detect with fallback.
+- [x] Celery worker and beat on the local broker; a sample task.
+- [x] JSON logging with request IDs; `/api/v1/health/` (DB, broker, cache, storage).
+- [x] pytest, ruff, vitest; dependency wheel check for the Python version.
+- [x] Confirm sqlite-vec and FTS5 load; confirm embedding option.
 - Gate: `make dev` runs all four processes; health endpoint is all green.
 
 **Day 2: accounts**
-- [ ] Custom user (email login), roles: student, contributor, moderator, admin.
-- [ ] Register, login, logout, refresh, password reset, email verification (console email locally).
-- [ ] Google sign-in.
-- [ ] Rate limiting and lockout on auth endpoints.
-- [ ] StudentProfile, AcademicAffiliation (multiple), profile completeness hints.
-- [ ] Frontend shell: sidebar layout, auth pages, EN/BN switch, theme.
+- [x] Custom user (email login), roles: student, contributor, moderator, admin.
+- [x] Register, login, logout, refresh, password reset, email verification (console email locally).
+- [x] Google sign-in. (backend + token verification; owner credentials added at deploy)
+- [x] Rate limiting and lockout on auth endpoints.
+- [x] StudentProfile, AcademicAffiliation (multiple), profile completeness hints.
+- [x] Frontend shell: sidebar layout, auth pages, EN/BN switch, theme.
 - Gate: register without a university, sign in with Google, edit profile.
 
 **Day 3: academic structure**
-- [ ] University, Department, AcademicProgram, Semester, Course, CourseOffering, CourseTopic (tree), TopicPrerequisite, Faculty.
-- [ ] Personal courses owned by a student; link to an official offering optional.
-- [ ] Topic statuses; cross-course topic links; course duplication.
-- [ ] Course list, course page (overview, topics, materials placeholder), topic tree editor.
-- [ ] Ownership-scoped querysets as a shared base class, with tests.
+- [x] University, Department, AcademicProgram, Semester, Course, CourseOffering, CourseTopic (tree), TopicPrerequisite, Faculty.
+- [x] Personal courses owned by a student; link to an official offering optional.
+- [x] Topic statuses; cross-course topic links; course duplication.
+- [x] Course list, course page (overview, topics, materials placeholder), topic tree editor.
+- [x] Ownership-scoped querysets as a shared base class, with tests.
 - Gate: create the Numerical Methods topic tree from the SRS; a second user cannot see it.
 
 **Day 4: AI gateway**
@@ -489,4 +489,5 @@ In suggested order:
 | Day | Date | Status | Notes |
 |-----|------|--------|-------|
 | 1   | 2026-12-22 | Done | Full scaffold: Django config split, 13 apps, sqlite-vec/FTS5, Celery with SQLite broker, health endpoint all green, JSON logging, Makefile, pytest/ruff/vitest, frontend skeleton (Vite+React+TS+Tailwind+v4+shadcn-style), PWA manifest, EN/BN i18n, theme toggle, responsive layout, auth pages. All wheels OK on Python 3.14.4. |
-| 2   | 2026-12-22 | Done | Accounts: Custom User model (email login, roles), EmailAuthBackend, StudentProfile + AcademicAffiliation models with completeness hints, JWT in httpOnly cookies (CookieJWTAuthentication), register/login/logout/refresh/me/profile/password-reset/email-verify/Google-sign-in API endpoints, DRF throttling per scope (anon/user/register/password_reset/google_login/refresh), 17 accounts tests (28 total). Frontend: AuthContext provider, LoginPage/RegisterPage wired to API, SettingsPage with profile editor, AppShell shows user email + sign-out. Google sign-in endpoint ready, requires GOOGLE_OAUTH_CLIENT_ID in .env. |
+| 2   | 2026-12-22 | Done | Accounts: Custom User model (email login, roles), EmailAuthBackend, StudentProfile + AcademicAffiliation models with completeness hints, JWT in httpOnly cookies (CookieJWTAuthentication), register/login/logout/refresh/me/profile/password-reset/email-verify/Google-sign-in API endpoints, DRF throttling per scope (anon/user/register/password_reset/google_login/refresh), cache-backed failed-login lockout (5 failures / 15 min, per email, `Retry-After`), 21 accounts tests (31 total + 1 skipped). Frontend: AuthContext provider, LoginPage/RegisterPage wired to API, SettingsPage with profile editor, AppShell shows user email + sign-out. Google sign-in endpoint ready (returns 501 until GOOGLE_OAUTH_CLIENT_ID is set; owner provides credentials at deploy; frontend button disabled until then). Ruff clean across backend. |
+| 3   | 2026-12-25 | Done | Academic structure: shared ownership base (`core.models.OwnershipQuerySet`/`OwnedModel`; scoped querysets on courses, topics, progress), catalogue models (University, Department, AcademicProgram, Semester, Faculty, CourseOffering) + `Course` (personal owned or catalogue shared, optional offering FK with field inheritance), `StudentCourse` selection, nested `CourseTopic` tree (parent/position; cycle and cross-course validation), `TopicPrerequisite`, `CrossCourseTopicLink`; `TopicProgress` per-user status + append-only `TopicProgressEvent` history with undo; services for course duplication (tree + prerequisites), progress summaries and topic rows; REST API under `/api/v1/academic/` (courses CRUD/duplicate, topics, prerequisites, progress/undo, topic-links, catalogue search/select/unselect); 20 academic tests (51 passed + 1 skipped total); ruff + format clean. Frontend: `CoursesPage` (my courses, create, catalogue search/select), `CourseDetailPage` (overview, progress, materials placeholder, edit/delete/duplicate), recursive `TopicTree` (expand, add subtopic, rename, delete, status select, prerequisites), academic API client + helpers with vitest tests (6 passed), production build green. Gate: Numerical Methods 13-topic tree from SRS created and isolated per user in tests. |

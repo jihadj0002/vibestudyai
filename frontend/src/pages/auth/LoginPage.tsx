@@ -78,7 +78,6 @@ export function LoginPage() {
               {t.common.continueWithGoogle}
             </Button>
           </form>
-          <p className="mt-4 text-center text-xs text-muted-foreground">{t.auth.day2Note}</p>
           <p className="mt-2 text-center text-sm text-muted-foreground">
             {t.auth.noAccount}{" "}
             <Link to="/register" className="font-medium text-primary hover:underline">

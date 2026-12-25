@@ -3,6 +3,8 @@ import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { AppShell } from "@/components/layout/AppShell";
 import { I18nProvider } from "@/i18n";
 import { AuthProvider } from "@/lib/auth";
+import { CourseDetailPage } from "@/pages/CourseDetailPage";
+import { CoursesPage } from "@/pages/CoursesPage";
 import { HomePage } from "@/pages/HomePage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { PlaceholderPage } from "@/pages/PlaceholderPage";
@@ -22,10 +24,8 @@ export function App() {
                 path="chat"
                 element={<PlaceholderPage title="Chat" description="Context-aware academic conversations." />}
               />
-              <Route
-                path="courses"
-                element={<PlaceholderPage title="Courses" description="Your courses, topics and progress." />}
-              />
+              <Route path="courses" element={<CoursesPage />} />
+              <Route path="courses/:id" element={<CourseDetailPage />} />
               <Route
                 path="materials"
                 element={<PlaceholderPage title="Materials" description="Documents, links and your knowledge base." />}
