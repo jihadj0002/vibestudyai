@@ -18,7 +18,7 @@ class User(AbstractUser):
     email = models.EmailField(unique=True, blank=False, null=False)
     email_verified = models.BooleanField(default=False)
 
-    REQUIRED_FIELDS = ["email"]  # noqa: RUF012
+    REQUIRED_FIELDS = ["email"]
 
     class Meta:
         db_table = "accounts_user"
@@ -28,14 +28,14 @@ class User(AbstractUser):
 
 
 class StudentProfile(models.Model):
-    LANGUAGE_CHOICES = [("en", "English"), ("bn", "Bengali")]  # noqa: RUF012
-    STYLE_CHOICES = [
+    LANGUAGE_CHOICES = (("en", "English"), ("bn", "Bengali"))
+    STYLE_CHOICES = (
         ("simple", "Simple"),
         ("detailed", "Detailed"),
         ("derivation", "Mathematical Derivation"),
         ("exam", "Exam-Oriented"),
         ("analogies", "Examples and Analogies"),
-    ]
+    )
 
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="profile")
     bio = models.TextField(blank=True, default="")
@@ -46,7 +46,9 @@ class StudentProfile(models.Model):
     semester = models.CharField(max_length=50, blank=True, default="")
     academic_year = models.CharField(max_length=50, blank=True, default="")
     preferred_language = models.CharField(max_length=10, choices=LANGUAGE_CHOICES, default="en")
-    preferred_explanation_style = models.CharField(max_length=20, choices=STYLE_CHOICES, blank=True, default="")
+    preferred_explanation_style = models.CharField(
+        max_length=20, choices=STYLE_CHOICES, blank=True, default=""
+    )
     learning_objectives = models.TextField(blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -70,7 +72,12 @@ class StudentProfile(models.Model):
         }
         filled = sum(1 for v in fields.values() if v.strip())
         missing = [k for k, v in fields.items() if not v.strip()]
-        return {"total": len(fields), "filled": filled, "missing": missing, "percent": round(filled / len(fields) * 100) if fields else 0}
+        return {
+            "total": len(fields),
+            "filled": filled,
+            "missing": missing,
+            "percent": round(filled / len(fields) * 100) if fields else 0,
+        }
 
 
 class AcademicAffiliation(models.Model):

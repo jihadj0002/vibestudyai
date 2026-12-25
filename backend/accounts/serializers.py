@@ -66,10 +66,20 @@ class StudentProfileSerializer(serializers.ModelSerializer):
     class Meta:
         model = StudentProfile
         exclude = ("id", "user", "created_at", "updated_at")
-        extra_kwargs = {field: {"required": False} for field in (
-            "bio", "country", "university", "department", "academic_program",
-            "semester", "academic_year", "preferred_explanation_style", "learning_objectives"
-        )}
+        extra_kwargs = {  # noqa: RUF012
+            field: {"required": False}
+            for field in (
+                "bio",
+                "country",
+                "university",
+                "department",
+                "academic_program",
+                "semester",
+                "academic_year",
+                "preferred_explanation_style",
+                "learning_objectives",
+            )
+        }
 
     def get_completeness(self, obj):
         return obj.completeness()

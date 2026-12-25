@@ -14,6 +14,7 @@ from rest_framework.response import Response
 from rest_framework_simplejwt.exceptions import InvalidToken, TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
+from . import lockout
 from .models import StudentProfile
 from .serializers import (
     AcademicAffiliationSerializer,
@@ -44,6 +45,7 @@ class GoogleLoginAnonThrottle(throttling.AnonRateThrottle):
 
 class RefreshAnonThrottle(throttling.AnonRateThrottle):
     scope = "refresh"
+
 
 ACCESS_MAX_AGE = 60 * 15
 REFRESH_MAX_AGE = 60 * 60 * 24 * 7
@@ -110,9 +112,21 @@ def register_view(request):
 @permission_classes([AllowAny])
 @throttle_classes([throttling.AnonRateThrottle])
 def login_view(request):
+    email = str(request.data.get("email") or "")
+    if email and lockout.is_locked(email):
+        response = Response(
+            {"detail": "Too many failed attempts. Try again later."},
+            status=status.HTTP_429_TOO_MANY_REQUESTS,
+        )
+        response["Retry-After"] = str(lockout.lockout_remaining(email) or 60)
+        return response
     serializer = LoginSerializer(data=request.data)
-    serializer.is_valid(raise_exception=True)
+    if not serializer.is_valid():
+        if email:
+            lockout.record_failure(email)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
     user = serializer.validated_data["user"]
+    lockout.reset_failures(user.email)
     logger.info("user logged in: %s", user.email)
     tokendata = _build_token_response(user)
     response = Response(tokendata)
@@ -151,7 +165,9 @@ class RefreshRateThrottle(throttling.AnonRateThrottle):
 def refresh_view(request):
     raw_token = request.COOKIES.get("refresh_token") or request.data.get("refresh")
     if not raw_token:
-        return Response({"detail": "Refresh token not provided."}, status=status.HTTP_401_UNAUTHORIZED)
+        return Response(
+            {"detail": "Refresh token not provided."}, status=status.HTTP_401_UNAUTHORIZED
+        )
     try:
         refresh = RefreshToken(raw_token)
         access = str(refresh.access_token)
@@ -167,7 +183,9 @@ def refresh_view(request):
         )
         return response
     except TokenError:
-        return Response({"detail": "Refresh token is invalid or expired."}, status=status.HTTP_401_UNAUTHORIZED)
+        return Response(
+            {"detail": "Refresh token is invalid or expired."}, status=status.HTTP_401_UNAUTHORIZED
+        )
 
 
 # --- Me ---
@@ -251,7 +269,9 @@ def google_login_view(request):
 
     client_id = getattr(settings, "GOOGLE_OAUTH_CLIENT_ID", None)
     if not client_id:
-        return Response({"detail": "Google sign-in is not configured."}, status=status.HTTP_501_NOT_IMPLEMENTED)
+        return Response(
+            {"detail": "Google sign-in is not configured."}, status=status.HTTP_501_NOT_IMPLEMENTED
+        )
 
     try:
         from google.auth.transport import requests as google_requests
@@ -261,11 +281,15 @@ def google_login_view(request):
         if info.get("iss") not in ("accounts.google.com", "https://accounts.google.com"):
             raise ValueError("Wrong issuer.")
     except ValueError as exc:
-        return Response({"detail": f"Token verification failed: {exc}"}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(
+            {"detail": f"Token verification failed: {exc}"}, status=status.HTTP_400_BAD_REQUEST
+        )
 
     email = info.get("email")
     if not email:
-        return Response({"detail": "Google account has no email."}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(
+            {"detail": "Google account has no email."}, status=status.HTTP_400_BAD_REQUEST
+        )
 
     user, created = User.objects.get_or_create(
         email__iexact=email,
@@ -312,7 +336,9 @@ def password_reset_request_view(request):
     token = default_token_generator.make_token(user)
     reset_url = f"{request.scheme}://{request.get_host()}/reset-password/{uid}/{token}/"
 
-    html = render_to_string("accounts/password_reset_email.html", {"reset_url": reset_url, "user": user})
+    html = render_to_string(
+        "accounts/password_reset_email.html", {"reset_url": reset_url, "user": user}
+    )
     send_mail("Password Reset", "", None, [email], html_message=html, fail_silently=False)
     logger.info("password reset requested: %s", email)
     return Response({"detail": "If this email exists, a reset link has been sent."})
@@ -330,7 +356,9 @@ def password_reset_confirm_view(request):
     except (User.DoesNotExist, ValueError, TypeError, OverflowError):
         return Response({"detail": "Invalid reset link."}, status=status.HTTP_400_BAD_REQUEST)
     if not default_token_generator.check_token(user, serializer.validated_data["token"]):
-        return Response({"detail": "Invalid or expired reset link."}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(
+            {"detail": "Invalid or expired reset link."}, status=status.HTTP_400_BAD_REQUEST
+        )
     user.set_password(serializer.validated_data["new_password"])
     user.save(update_fields=["password"])
     logger.info("password reset completed: %s", user.email)
@@ -348,8 +376,12 @@ def email_verify_send_view(request):
     token = default_token_generator.make_token(request.user)
     uid = urlsafe_base64_encode(force_bytes(request.user.pk))
     verify_url = f"{request.scheme}://{request.get_host()}/verify-email/{uid}/{token}/"
-    html = render_to_string("accounts/email_verification_email.html", {"verify_url": verify_url, "user": request.user})
-    send_mail("Verify your email", "", None, [request.user.email], html_message=html, fail_silently=False)
+    html = render_to_string(
+        "accounts/email_verification_email.html", {"verify_url": verify_url, "user": request.user}
+    )
+    send_mail(
+        "Verify your email", "", None, [request.user.email], html_message=html, fail_silently=False
+    )
     logger.info("verification email sent: %s", request.user.email)
     return Response({"detail": "Verification email sent."})
 
@@ -365,9 +397,13 @@ def email_verify_confirm_view(request):
         pk = force_str(urlsafe_base64_decode(uid))
         user = User.objects.get(pk=pk)
     except (User.DoesNotExist, ValueError, TypeError, OverflowError):
-        return Response({"detail": "Invalid verification link."}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(
+            {"detail": "Invalid verification link."}, status=status.HTTP_400_BAD_REQUEST
+        )
     if not default_token_generator.check_token(user, token):
-        return Response({"detail": "Invalid or expired verification link."}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(
+            {"detail": "Invalid or expired verification link."}, status=status.HTTP_400_BAD_REQUEST
+        )
     user.email_verified = True
     user.save(update_fields=["email_verified"])
     logger.info("email verified: %s", user.email)

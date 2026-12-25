@@ -13,7 +13,13 @@ urlpatterns = [
     path("affiliations/<int:pk>/", views.affiliation_detail_view, name="auth-affiliation-detail"),
     path("google/", views.google_login_view, name="auth-google"),
     path("password-reset/", views.password_reset_request_view, name="auth-password-reset"),
-    path("password-reset/confirm/", views.password_reset_confirm_view, name="auth-password-reset-confirm"),
+    path(
+        "password-reset/confirm/",
+        views.password_reset_confirm_view,
+        name="auth-password-reset-confirm",
+    ),
     path("email-verify/send/", views.email_verify_send_view, name="auth-email-verify-send"),
-    path("email-verify/confirm/", views.email_verify_confirm_view, name="auth-email-verify-confirm"),
+    path(
+        "email-verify/confirm/", views.email_verify_confirm_view, name="auth-email-verify-confirm"
+    ),
 ]

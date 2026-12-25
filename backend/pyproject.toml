@@ -10,6 +10,10 @@ ignore = ["B008"]
 [tool.ruff.lint.isort]
 known-first-party = ["config", "core", "accounts", "student_intelligence", "academic", "knowledge", "documents", "conversations", "ai_engine", "agents", "academic_tools", "billing", "administration", "evals"]
 
+[tool.ruff.lint.per-file-ignores]
+# Django model Meta uses list literals for ordering/constraints.
+"**/models.py" = ["RUF012"]
+
 [tool.ruff.format]
 quote-style = "double"
 

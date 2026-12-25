@@ -1,12 +1,20 @@
-
 import pytest
 from django.conf import settings
+from django.core.cache import cache
 from django.urls import reverse
 from rest_framework import status
 
 from accounts.models import AcademicAffiliation, Role, StudentProfile, User
 
 pytestmark = pytest.mark.django_db(transaction=True)
+
+
+@pytest.fixture(autouse=True)
+def _clear_cache():
+    cache.clear()
+    yield
+    cache.clear()
+
 
 REGISTER_URL = reverse("auth-register")
 LOGIN_URL = reverse("auth-login")
@@ -26,7 +34,12 @@ GOOGLE_URL = reverse("auth-google")
 def test_register_success(client):
     resp = client.post(
         REGISTER_URL,
-        {"email": "alice@test.com", "username": "alice", "password": "test1234", "password_confirm": "test1234"},
+        {
+            "email": "alice@test.com",
+            "username": "alice",
+            "password": "test1234",
+            "password_confirm": "test1234",
+        },
         format="json",
     )
     assert resp.status_code == status.HTTP_201_CREATED
@@ -47,7 +60,12 @@ def test_register_duplicate_email(client):
     User.objects.create_user(email="dup@test.com", username="dup", password="pass1234")
     resp = client.post(
         REGISTER_URL,
-        {"email": "dup@test.com", "username": "dup2", "password": "test1234", "password_confirm": "test1234"},
+        {
+            "email": "dup@test.com",
+            "username": "dup2",
+            "password": "test1234",
+            "password_confirm": "test1234",
+        },
         format="json",
     )
     assert resp.status_code == status.HTTP_400_BAD_REQUEST
@@ -57,7 +75,12 @@ def test_register_duplicate_email(client):
 def test_register_password_mismatch(client):
     resp = client.post(
         REGISTER_URL,
-        {"email": "a@b.com", "username": "a", "password": "pass1234", "password_confirm": "different"},
+        {
+            "email": "a@b.com",
+            "username": "a",
+            "password": "pass1234",
+            "password_confirm": "different",
+        },
         format="json",
     )
     assert resp.status_code == status.HTTP_400_BAD_REQUEST
@@ -85,6 +108,50 @@ def test_login_wrong_password(client):
 def test_login_nonexistent_user(client):
     resp = client.post(LOGIN_URL, {"email": "nobody@test.com", "password": "x"}, format="json")
     assert resp.status_code == status.HTTP_400_BAD_REQUEST
+
+
+def test_login_lockout_after_max_failures(client):
+    User.objects.create_user(email="lock@test.com", username="lock", password="pass1234")
+    for _ in range(settings.LOGIN_MAX_FAILURES):
+        resp = client.post(
+            LOGIN_URL, {"email": "lock@test.com", "password": "wrong"}, format="json"
+        )
+        assert resp.status_code == status.HTTP_400_BAD_REQUEST
+    # Even the correct password is rejected while locked.
+    resp = client.post(LOGIN_URL, {"email": "lock@test.com", "password": "pass1234"}, format="json")
+    assert resp.status_code == status.HTTP_429_TOO_MANY_REQUESTS
+    assert int(resp.headers["Retry-After"]) > 0
+
+
+def test_login_success_resets_failure_counter(client):
+    User.objects.create_user(email="resetok@test.com", username="resetok", password="pass1234")
+    for _ in range(settings.LOGIN_MAX_FAILURES - 1):
+        client.post(LOGIN_URL, {"email": "resetok@test.com", "password": "wrong"}, format="json")
+    ok = client.post(
+        LOGIN_URL, {"email": "resetok@test.com", "password": "pass1234"}, format="json"
+    )
+    assert ok.status_code == status.HTTP_200_OK
+    for _ in range(settings.LOGIN_MAX_FAILURES - 1):
+        client.post(LOGIN_URL, {"email": "resetok@test.com", "password": "wrong"}, format="json")
+    ok = client.post(
+        LOGIN_URL, {"email": "resetok@test.com", "password": "pass1234"}, format="json"
+    )
+    assert ok.status_code == status.HTTP_200_OK
+
+
+def test_login_lockout_is_per_email(client):
+    User.objects.create_user(email="locked1@test.com", username="locked1", password="pass1234")
+    User.objects.create_user(email="free2@test.com", username="free2", password="pass1234")
+    for _ in range(settings.LOGIN_MAX_FAILURES):
+        client.post(LOGIN_URL, {"email": "locked1@test.com", "password": "wrong"}, format="json")
+    resp = client.post(
+        LOGIN_URL, {"email": "locked1@test.com", "password": "pass1234"}, format="json"
+    )
+    assert resp.status_code == status.HTTP_429_TOO_MANY_REQUESTS
+    resp = client.post(
+        LOGIN_URL, {"email": "free2@test.com", "password": "pass1234"}, format="json"
+    )
+    assert resp.status_code == status.HTTP_200_OK
 
 
 # ---------------------------------------------------------------------------

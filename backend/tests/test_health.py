@@ -51,8 +51,13 @@ def test_json_formatter_includes_request_id():
     try:
         formatter = JsonFormatter()
         record = logging.LogRecord(
-            name="test", level=logging.INFO, pathname=__file__, lineno=1,
-            msg="hello %s", args=("world",), exc_info=None,
+            name="test",
+            level=logging.INFO,
+            pathname=__file__,
+            lineno=1,
+            msg="hello %s",
+            args=("world",),
+            exc_info=None,
         )
         RequestIDFilter().filter(record)
         payload = formatter.format(record)
@@ -70,8 +75,13 @@ def test_json_formatter_includes_request_id():
 def test_json_formatter_without_request_id_uses_default():
     formatter = JsonFormatter()
     record = logging.LogRecord(
-        name="test", level=logging.WARNING, pathname=__file__, lineno=1,
-        msg="no context", args=(), exc_info=None,
+        name="test",
+        level=logging.WARNING,
+        pathname=__file__,
+        lineno=1,
+        msg="no context",
+        args=(),
+        exc_info=None,
     )
     RequestIDFilter().filter(record)
     import json
