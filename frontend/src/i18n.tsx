@@ -42,6 +42,8 @@ interface Messages {
     nextTitle: string;
     nextBody: string;
     checks: string;
+    guestCta: string;
+    guestHint: string;
   };
   courses: {
     title: string;
@@ -142,6 +144,138 @@ interface Messages {
     notFound: string;
     notFoundHint: string;
     errorFallback: string;
+    searchPlaceholder: string;
+    allFolders: string;
+    unfiled: string;
+    newFolder: string;
+    folderNamePlaceholder: string;
+    deleteFolderConfirm: string;
+    folder: string;
+    noFolder: string;
+    explanationStyle: string;
+    explanationStyles: {
+      default: string;
+      simple: string;
+      detailed: string;
+      faculty: string;
+      derivation: string;
+      exam: string;
+      revision_notes: string;
+      analogies: string;
+    };
+    copy: string;
+    copied: string;
+    copyError: string;
+    bookmark: string;
+    bookmarked: string;
+    helpful: string;
+    notHelpful: string;
+    saveNote: string;
+    addToCollection: string;
+    report: string;
+    reportReasonPlaceholder: string;
+    submitReport: string;
+    reported: string;
+    noteTitlePlaceholder: string;
+    noteContentPlaceholder: string;
+    chooseCollection: string;
+    newCollectionName: string;
+    createCollection: string;
+    save: string;
+    saving: string;
+    noteSaved: string;
+    collected: string;
+    library: string;
+    cancel: string;
+  };
+  wallet: {
+    title: string;
+    subtitle: string;
+    available: string;
+    total: string;
+    freeCredits: string;
+    paidCredits: string;
+    reservedFree: string;
+    reservedPaid: string;
+    plan: string;
+    renews: string;
+    monthlyCredits: string;
+    maxPower: string;
+    price: string;
+    plans: string;
+    currentPlan: string;
+    retry: string;
+    switchPlan: string;
+    switching: string;
+    switchConfirm: string;
+    pricing: string;
+    usdRate: string;
+    serviceFee: string;
+    embeddingModel: string;
+    usage: string;
+    transactions: string;
+    noUsage: string;
+    noTransactions: string;
+    date: string;
+    task: string;
+    model: string;
+    tokens: string;
+    credits: string;
+    cost: string;
+    status: string;
+    kind: string;
+    pool: string;
+    amount: string;
+    balances: string;
+    description: string;
+    loading: string;
+    loadError: string;
+    updated: string;
+  };
+  guest: {
+    title: string;
+    subtitle: string;
+    emptyTitle: string;
+    emptyHint: string;
+    placeholder: string;
+    send: string;
+    sending: string;
+    remaining: string;
+    limitReached: string;
+    unavailable: string;
+    signUpCta: string;
+    signInCta: string;
+    style: string;
+    replyBy: string;
+    errorFallback: string;
+  };
+  library: {
+    title: string;
+    subtitle: string;
+    collections: string;
+    notes: string;
+    newCollection: string;
+    collectionName: string;
+    description: string;
+    create: string;
+    creating: string;
+    emptyCollections: string;
+    emptyNotes: string;
+    items: string;
+    itemsLabel: string;
+    deleteCollectionConfirm: string;
+    deleteNoteConfirm: string;
+    edit: string;
+    save: string;
+    cancel: string;
+    delete: string;
+    loading: string;
+    noCollection: string;
+    noteTitle: string;
+    noteContent: string;
+    backToChat: string;
+    saved: string;
+    errorFallback: string;
   };
   placeholder: {
     comingSoon: string;
@@ -189,8 +323,10 @@ const messages: Record<Lang, Messages> = {
       unreachable: "Backend unreachable — start the API with `make dev`.",
       nextTitle: "What's next",
       nextBody:
-        "Day 5 adds context-aware chat with streaming, maths rendering and branching.",
+        "Billing, searchable folders, notes, collections and guest chat are live. Materials and uploads arrive on Day 8.",
       checks: "Subsystem checks",
+      guestCta: "Try guest chat",
+      guestHint: "No account needed — a few questions are on the house.",
     },
     courses: {
       title: "Courses",
@@ -293,6 +429,138 @@ const messages: Record<Lang, Messages> = {
       notFound: "Conversation not found.",
       notFoundHint: "It may have been deleted, or you may not have access to it.",
       errorFallback: "Request failed",
+      searchPlaceholder: "Search conversations…",
+      allFolders: "All folders",
+      unfiled: "Unfiled",
+      newFolder: "New folder",
+      folderNamePlaceholder: "Folder name",
+      deleteFolderConfirm: "Delete this folder? Its conversations stay in Unfiled.",
+      folder: "Folder",
+      noFolder: "No folder",
+      explanationStyle: "Explanation style",
+      explanationStyles: {
+        default: "Default",
+        simple: "Simple",
+        detailed: "Detailed",
+        faculty: "Faculty style",
+        derivation: "Derivation",
+        exam: "Exam-oriented",
+        revision_notes: "Revision notes",
+        analogies: "Analogies",
+      },
+      copy: "Copy",
+      copied: "Copied",
+      copyError: "Could not copy to clipboard.",
+      bookmark: "Bookmark",
+      bookmarked: "Bookmarked",
+      helpful: "Helpful",
+      notHelpful: "Not helpful",
+      saveNote: "Save note",
+      addToCollection: "Add to collection",
+      report: "Report",
+      reportReasonPlaceholder: "Why are you reporting this answer?",
+      submitReport: "Submit report",
+      reported: "Reported",
+      noteTitlePlaceholder: "Note title (optional)",
+      noteContentPlaceholder: "Note content",
+      chooseCollection: "Collection (optional)",
+      newCollectionName: "New collection name",
+      createCollection: "Create collection",
+      save: "Save",
+      saving: "Saving…",
+      noteSaved: "Note saved",
+      collected: "Added to collection",
+      library: "Notes & collections",
+      cancel: "Cancel",
+    },
+    wallet: {
+      title: "Wallet",
+      subtitle: "Credits, usage and your billing plan in one place.",
+      available: "Available",
+      total: "Total available",
+      freeCredits: "Free credits",
+      paidCredits: "Paid credits",
+      reservedFree: "Reserved free",
+      reservedPaid: "Reserved paid",
+      plan: "Plan",
+      renews: "Current period ends",
+      monthlyCredits: "Monthly credits",
+      maxPower: "Max AI power",
+      price: "Price",
+      plans: "Plans",
+      currentPlan: "Current plan",
+      retry: "Retry",
+      switchPlan: "Switch to this plan",
+      switching: "Switching…",
+      switchConfirm: "Switch to this plan?",
+      pricing: "Pricing settings",
+      usdRate: "USD to BDT rate",
+      serviceFee: "Service fee",
+      embeddingModel: "Embedding model",
+      usage: "Usage history",
+      transactions: "Credit ledger",
+      noUsage: "No usage records yet. Start a chat to see usage here.",
+      noTransactions: "No credit transactions yet.",
+      date: "Date",
+      task: "Task",
+      model: "Model",
+      tokens: "Tokens",
+      credits: "Credits",
+      cost: "Cost (USD)",
+      status: "Status",
+      kind: "Kind",
+      pool: "Pool",
+      amount: "Amount",
+      balances: "Balances after",
+      description: "Description",
+      loading: "Loading wallet…",
+      loadError: "Could not load wallet data.",
+      updated: "Updated",
+    },
+    guest: {
+      title: "Guest chat",
+      subtitle: "Try a few questions without creating an account.",
+      emptyTitle: "Ask your first question",
+      emptyHint: "Pick an explanation style and send a question. Guest chat has a small daily allowance.",
+      placeholder: "Ask a question…",
+      send: "Send",
+      sending: "Thinking…",
+      remaining: "{remaining} of {limit} guest questions remaining today",
+      limitReached: "Guest allowance reached. Create a free account to keep chatting.",
+      unavailable: "The AI tutor is temporarily unavailable. Please try again.",
+      signUpCta: "Create free account",
+      signInCta: "Sign in",
+      style: "Explanation style",
+      replyBy: "Guest answer",
+      errorFallback: "Request failed",
+    },
+    library: {
+      title: "Notes & collections",
+      subtitle: "Answers you saved and grouped for revision.",
+      collections: "Collections",
+      notes: "Notes",
+      newCollection: "New collection",
+      collectionName: "Collection name",
+      description: "Description (optional)",
+      create: "Create",
+      creating: "Creating…",
+      emptyCollections: "No collections yet. Create one or add an answer from chat.",
+      emptyNotes: "No notes yet. Save any answer from chat to build your revision notes.",
+      items: "Items",
+      itemsLabel: "{count} items",
+      deleteCollectionConfirm: "Delete this collection? Saved notes stay and are unlinked.",
+      deleteNoteConfirm: "Delete this note?",
+      edit: "Edit",
+      save: "Save",
+      cancel: "Cancel",
+      delete: "Delete",
+      loading: "Loading library…",
+      noCollection: "No collection",
+      noteTitle: "Title",
+      noteContent: "Note",
+      backToChat: "Back to chat",
+      saved: "Saved.",
+      errorFallback: "Request failed",
     },
     placeholder: {
       comingSoon: "This module is scaffolded and arrives in a later day of the plan.",
@@ -336,8 +604,10 @@ const messages: Record<Lang, Messages> = {
       checking: "যাচাই হচ্ছে…",
       unreachable: "ব্যাকএন্ডে পৌঁছানো যাচ্ছে না — `make dev` চালান।",
       nextTitle: "পরবর্তী ধাপ",
-      nextBody: "পঞ্চম দিনে স্ট্রিমিং, গণিত রেন্ডারিং ও শাখাসহ প্রসঙ্গ-সচেতন চ্যাট যোগ হবে।",
+      nextBody: "বিলিং, ফোল্ডার, নোট, সংগ্রহ ও অতিথি চ্যাট চালু হয়েছে। ম্যাটেরিয়াল ও আপলোড অষ্টম দিনে যোগ হবে।",
       checks: "সাবসিস্টেম যাচাই",
+      guestCta: "অতিথি চ্যাট চেষ্টা করুন",
+      guestHint: "অ্যাকাউন্ট ছাড়াই কয়েকটি প্রশ্ন করতে পারেন।",
     },
     courses: {
       title: "কোর্স",
@@ -438,6 +708,138 @@ const messages: Record<Lang, Messages> = {
       loading: "লোড হচ্ছে…",
       notFound: "কথোপকথন পাওয়া যায়নি।",
       notFoundHint: "এটি মুছে ফেলা হতে পারে, অথবা আপনার প্রবেশাধিকার নেই।",
+      errorFallback: "অনুরোধ ব্যর্থ হয়েছে",
+      searchPlaceholder: "কথোপকথন খুঁজুন…",
+      allFolders: "সব ফোল্ডার",
+      unfiled: "ফোল্ডারবিহীন",
+      newFolder: "নতুন ফোল্ডার",
+      folderNamePlaceholder: "ফোল্ডারের নাম",
+      deleteFolderConfirm: "এই ফোল্ডার মুছবেন? এর কথোপকথন ফোল্ডারবিহীন থাকবে।",
+      folder: "ফোল্ডার",
+      noFolder: "ফোল্ডার নেই",
+      explanationStyle: "ব্যাখ্যার ধরন",
+      explanationStyles: {
+        default: "ডিফল্ট",
+        simple: "সহজ",
+        detailed: "বিস্তারিত",
+        faculty: "শিক্ষকের ধাঁচ",
+        derivation: "ডেরিভেশন",
+        exam: "পরীক্ষামুখী",
+        revision_notes: "রিভিশন নোট",
+        analogies: "উদাহরণ ও উপমা",
+      },
+      copy: "কপি",
+      copied: "কপি হয়েছে",
+      copyError: "ক্লিপবোর্ডে কপি করা যায়নি।",
+      bookmark: "বুকমার্ক",
+      bookmarked: "বুকমার্ক করা",
+      helpful: "সহায়ক",
+      notHelpful: "সহায়ক নয়",
+      saveNote: "নোট সংরক্ষণ",
+      addToCollection: "সংগ্রহে যোগ করুন",
+      report: "রিপোর্ট",
+      reportReasonPlaceholder: "কেন এই উত্তর রিপোর্ট করছেন?",
+      submitReport: "রিপোর্ট পাঠান",
+      reported: "রিপোর্ট করা হয়েছে",
+      noteTitlePlaceholder: "নোটের শিরোনাম (ঐচ্ছিক)",
+      noteContentPlaceholder: "নোটের বিষয়বস্তু",
+      chooseCollection: "সংগ্রহ (ঐচ্ছিক)",
+      newCollectionName: "নতুন সংগ্রহের নাম",
+      createCollection: "সংগ্রহ তৈরি",
+      save: "সংরক্ষণ",
+      saving: "সংরক্ষণ হচ্ছে…",
+      noteSaved: "নোট সংরক্ষিত",
+      collected: "সংগ্রহে যোগ হয়েছে",
+      library: "নোট ও সংগ্রহ",
+      cancel: "বাতিল",
+    },
+    wallet: {
+      title: "ওয়ালেট",
+      subtitle: "ক্রেডিট, ব্যবহার ও বিলিং প্ল্যান এক জায়গায়।",
+      available: "উপলব্ধ",
+      total: "মোট উপলব্ধ",
+      freeCredits: "ফ্রি ক্রেডিট",
+      paidCredits: "পেইড ক্রেডিট",
+      reservedFree: "সংরক্ষিত ফ্রি",
+      reservedPaid: "সংরক্ষিত পেইড",
+      plan: "প্ল্যান",
+      renews: "বর্তমান সময় শেষ",
+      monthlyCredits: "মাসিক ক্রেডিট",
+      maxPower: "সর্বোচ্চ AI শক্তি",
+      price: "মূল্য",
+      plans: "প্ল্যানসমূহ",
+      currentPlan: "বর্তমান প্ল্যান",
+      retry: "আবার চেষ্টা",
+      switchPlan: "এই প্ল্যানে যান",
+      switching: "বদলানো হচ্ছে…",
+      switchConfirm: "এই প্ল্যানে বদলাবেন?",
+      pricing: "মূল্য সেটিংস",
+      usdRate: "USD থেকে BDT হার",
+      serviceFee: "সেবা ফি",
+      embeddingModel: "এমবেডিং মডেল",
+      usage: "ব্যবহারের ইতিহাস",
+      transactions: "ক্রেডিট লেজার",
+      noUsage: "এখনও ব্যবহারের রেকর্ড নেই। চ্যাট শুরু করলে এখানে দেখা যাবে।",
+      noTransactions: "এখনও কোনো ক্রেডিট লেনদেন নেই।",
+      date: "তারিখ",
+      task: "কাজ",
+      model: "মডেল",
+      tokens: "টোকেন",
+      credits: "ক্রেডিট",
+      cost: "খরচ (USD)",
+      status: "অবস্থা",
+      kind: "ধরন",
+      pool: "পুল",
+      amount: "পরিমাণ",
+      balances: "পরবর্তী ব্যালেন্স",
+      description: "বিবরণ",
+      loading: "ওয়ালেট লোড হচ্ছে…",
+      loadError: "ওয়ালেট ডেটা লোড করা যায়নি।",
+      updated: "হালনাগাদ",
+    },
+    guest: {
+      title: "অতিথি চ্যাট",
+      subtitle: "অ্যাকাউন্ট না বানিয়েই কয়েকটি প্রশ্ন করুন।",
+      emptyTitle: "প্রথম প্রশ্ন করুন",
+      emptyHint: "ব্যাখ্যার ধরন বেছে প্রশ্ন পাঠান। অতিথিদের জন্য দিনে অল্প কয়েকটি সুযোগ থাকে।",
+      placeholder: "একটি প্রশ্ন করুন…",
+      send: "পাঠান",
+      sending: "ভাবছে…",
+      remaining: "আজ আর {remaining}/{limit}টি অতিথি প্রশ্ন বাকি",
+      limitReached: "অতিথি সুযোগ শেষ। চ্যাট চালিয়ে যেতে ফ্রি অ্যাকাউন্ট খুলুন।",
+      unavailable: "AI শিক্ষক সাময়িকভাবে অনুপলব্ধ। আবার চেষ্টা করুন।",
+      signUpCta: "ফ্রি অ্যাকাউন্ট খুলুন",
+      signInCta: "সাইন ইন",
+      style: "ব্যাখ্যার ধরন",
+      replyBy: "অতিথি উত্তর",
+      errorFallback: "অনুরোধ ব্যর্থ হয়েছে",
+    },
+    library: {
+      title: "নোট ও সংগ্রহ",
+      subtitle: "রিভিশনের জন্য সংরক্ষিত ও সাজানো উত্তর।",
+      collections: "সংগ্রহ",
+      notes: "নোট",
+      newCollection: "নতুন সংগ্রহ",
+      collectionName: "সংগ্রহের নাম",
+      description: "বিবরণ (ঐচ্ছিক)",
+      create: "তৈরি করুন",
+      creating: "তৈরি হচ্ছে…",
+      emptyCollections: "এখনও সংগ্রহ নেই। নতুন সংগ্রহ তৈরি করুন বা চ্যাট থেকে উত্তর যোগ করুন।",
+      emptyNotes: "এখনও নোট নেই। রিভিশন নোট বানাতে চ্যাট থেকে উত্তর সংরক্ষণ করুন।",
+      items: "আইটেম",
+      itemsLabel: "{count}টি আইটেম",
+      deleteCollectionConfirm: "এই সংগ্রহ মুছবেন? সংরক্ষিত নোট থাকবে কিন্তু সংগ্রহ থেকে সরে যাবে।",
+      deleteNoteConfirm: "এই নোট মুছবেন?",
+      edit: "সম্পাদনা",
+      save: "সংরক্ষণ",
+      cancel: "বাতিল",
+      delete: "মুছুন",
+      loading: "লাইব্রেরি লোড হচ্ছে…",
+      noCollection: "কোনো সংগ্রহ নেই",
+      noteTitle: "শিরোনাম",
+      noteContent: "নোট",
+      backToChat: "চ্যাটে ফিরুন",
+      saved: "সংরক্ষিত হয়েছে।",
       errorFallback: "অনুরোধ ব্যর্থ হয়েছে",
     },
     placeholder: {

@@ -81,7 +81,7 @@ class StudentProfileSerializer(serializers.ModelSerializer):
             )
         }
 
-    def get_completeness(self, obj):
+    def get_completeness(self, obj) -> dict:
         return obj.completeness()
 
 
@@ -117,3 +117,27 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
 
 class EmailVerificationSerializer(serializers.Serializer):
     key = serializers.CharField()
+
+
+class DetailSerializer(serializers.Serializer):
+    detail = serializers.CharField()
+
+
+class AccessTokenSerializer(serializers.Serializer):
+    access = serializers.CharField()
+
+
+class MeSerializer(UserSerializer):
+    profile = StudentProfileSerializer(allow_null=True)
+
+    class Meta(UserSerializer.Meta):
+        fields = (*UserSerializer.Meta.fields, "profile")
+
+
+class GoogleLoginSerializer(serializers.Serializer):
+    id_token = serializers.CharField()
+
+
+class EmailVerifyConfirmSerializer(serializers.Serializer):
+    uid = serializers.CharField()
+    token = serializers.CharField()

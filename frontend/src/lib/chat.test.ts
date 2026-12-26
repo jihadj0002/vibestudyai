@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { MessageData } from "@/lib/api";
 import {
+  EXPLANATION_STYLES,
   SseParser,
   appendMessageDelta,
   isActiveStatus,
@@ -27,6 +28,9 @@ function message(id: number, overrides: Partial<MessageData> = {}): MessageData 
     error: "",
     siblings: [],
     sibling_index: 0,
+    bookmarked: false,
+    rating: "",
+    reported: false,
     created_at: "2026-12-25T00:00:00Z",
     updated_at: "2026-12-25T00:00:00Z",
     ...overrides,
@@ -144,6 +148,11 @@ describe("streamAssistantEvents", () => {
 });
 
 describe("chat helpers", () => {
+  it("exposes all prompt-level explanation styles", () => {
+    expect(EXPLANATION_STYLES).toContain("faculty");
+    expect(EXPLANATION_STYLES).toContain("revision_notes");
+    expect(EXPLANATION_STYLES).toHaveLength(7);
+  });
   it("updates and appends deltas only to the target message", () => {
     const first = message(1, { content: "a" });
     const second = message(2, { content: "b" });

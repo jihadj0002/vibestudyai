@@ -1,5 +1,19 @@
 export const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "";
 
+export class ApiError extends Error {
+  status: number;
+  code?: string;
+  body?: Record<string, unknown>;
+
+  constructor(message: string, status: number, body?: Record<string, unknown>) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.body = body;
+    this.code = typeof body?.code === "string" ? body.code : undefined;
+  }
+}
+
 async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     credentials: "include",
@@ -15,7 +29,19 @@ async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
   if (!res.ok) {
     const detail = body.detail as string | undefined;
     const nfe = body.non_field_errors as string[] | undefined;
-    throw new Error(detail ?? nfe?.[0] ?? JSON.stringify(body));
+    const firstFieldError = Object.values(body).find(
+      (value) => Array.isArray(value) || typeof value === "string",
+    );
+    const fieldMessage = Array.isArray(firstFieldError)
+      ? String(firstFieldError[0] ?? "")
+      : typeof firstFieldError === "string"
+        ? firstFieldError
+        : "";
+    throw new ApiError(
+      detail ?? nfe?.[0] ?? (fieldMessage || JSON.stringify(body)),
+      res.status,
+      body,
+    );
   }
   return body as T;
 }
@@ -318,6 +344,26 @@ export type ChatPower = "auto" | "low" | "medium" | "high";
 export type MessageRole = "system" | "user" | "assistant";
 export type MessageStatus = "pending" | "streaming" | "complete" | "stopped" | "error";
 
+export type ExplanationStyle =
+  | ""
+  | "simple"
+  | "detailed"
+  | "faculty"
+  | "derivation"
+  | "exam"
+  | "revision_notes"
+  | "analogies";
+
+export interface ConversationFolderData {
+  id: number;
+  name: string;
+  color: string;
+  position: number;
+  conversation_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface ConversationData {
   id: number;
   title: string;
@@ -325,7 +371,10 @@ export interface ConversationData {
   course_name: string;
   topic: number | null;
   topic_name: string;
+  folder: number | null;
+  folder_name: string;
   power: ChatPower;
+  explanation_style: ExplanationStyle;
   current_leaf: number | null;
   last_message_at: string | null;
   preview: string;
@@ -357,6 +406,9 @@ export interface MessageData {
   error: string;
   siblings: MessageSiblingData[];
   sibling_index: number;
+  bookmarked: boolean;
+  rating: "" | "up" | "down";
+  reported: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -382,11 +434,32 @@ export interface ChatRequest {
   power?: ChatPower;
   course?: number | null;
   topic?: number | null;
+  folder?: number | null;
+  explanation_style?: ExplanationStyle;
   title?: string;
 }
 
-export function fetchConversations(): Promise<ConversationData[]> {
-  return apiFetch<ConversationData[]>("/api/v1/conversations/");
+export interface ConversationFilters {
+  q?: string;
+  folder?: number | "unfiled" | null;
+  course?: number | null;
+  topic?: number | null;
+}
+
+export function conversationQueryString(filters: ConversationFilters): string {
+  const params = new URLSearchParams();
+  const q = filters.q?.trim();
+  if (q) params.set("q", q);
+  if (filters.folder === "unfiled") params.set("folder", "unfiled");
+  else if (typeof filters.folder === "number") params.set("folder", String(filters.folder));
+  if (typeof filters.course === "number") params.set("course", String(filters.course));
+  if (typeof filters.topic === "number") params.set("topic", String(filters.topic));
+  const query = params.toString();
+  return query ? `?${query}` : "";
+}
+
+export function fetchConversations(filters: ConversationFilters = {}): Promise<ConversationData[]> {
+  return apiFetch<ConversationData[]>(`/api/v1/conversations/${conversationQueryString(filters)}`);
 }
 
 export function createConversation(data: {
@@ -408,7 +481,9 @@ export function fetchConversation(id: number, leaf?: number | null): Promise<Con
 
 export function updateConversation(
   id: number,
-  data: Partial<Pick<ConversationData, "title" | "course" | "topic" | "power">>,
+  data: Partial<
+    Pick<ConversationData, "title" | "course" | "topic" | "power" | "folder" | "explanation_style">
+  >,
 ): Promise<ConversationData> {
   return apiFetch<ConversationData>(`/api/v1/conversations/${id}/`, {
     method: "PATCH",
@@ -435,4 +510,310 @@ export function stopMessage(id: number): Promise<{ message: MessageData }> {
 
 export function streamUrlFor(messageId: number): string {
   return `/api/v1/ai/stream/${messageId}/`;
+}
+
+// --- Folders, collections, notes and message actions ---
+
+export function fetchFolders(): Promise<ConversationFolderData[]> {
+  return apiFetch<ConversationFolderData[]>("/api/v1/conversations/folders/");
+}
+
+export function createFolder(data: {
+  name: string;
+  color?: string;
+  position?: number;
+}): Promise<ConversationFolderData> {
+  return apiFetch<ConversationFolderData>("/api/v1/conversations/folders/", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export function updateFolder(
+  id: number,
+  data: Partial<Pick<ConversationFolderData, "name" | "color" | "position">>,
+): Promise<ConversationFolderData> {
+  return apiFetch<ConversationFolderData>(`/api/v1/conversations/folders/${id}/`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+}
+
+export function deleteFolder(id: number): Promise<void> {
+  return apiFetch<void>(`/api/v1/conversations/folders/${id}/`, { method: "DELETE" });
+}
+
+export interface CollectionData {
+  id: number;
+  name: string;
+  description: string;
+  item_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CollectionItemData {
+  id: number;
+  message: number;
+  message_preview: string;
+  message_role: MessageRole;
+  conversation: number;
+  created_at: string;
+}
+
+export interface CollectionDetailData extends CollectionData {
+  items: CollectionItemData[];
+}
+
+export interface NoteData {
+  id: number;
+  message: number | null;
+  message_preview: string;
+  collection: number | null;
+  title: string;
+  content: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export function fetchCollections(): Promise<CollectionData[]> {
+  return apiFetch<CollectionData[]>("/api/v1/conversations/collections/");
+}
+
+export function fetchCollection(id: number): Promise<CollectionDetailData> {
+  return apiFetch<CollectionDetailData>(`/api/v1/conversations/collections/${id}/`);
+}
+
+export function createCollection(data: {
+  name: string;
+  description?: string;
+}): Promise<CollectionData> {
+  return apiFetch<CollectionData>("/api/v1/conversations/collections/", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export function updateCollection(
+  id: number,
+  data: Partial<Pick<CollectionData, "name" | "description">>,
+): Promise<CollectionDetailData> {
+  return apiFetch<CollectionDetailData>(`/api/v1/conversations/collections/${id}/`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+}
+
+export function deleteCollection(id: number): Promise<void> {
+  return apiFetch<void>(`/api/v1/conversations/collections/${id}/`, { method: "DELETE" });
+}
+
+export function fetchNotes(): Promise<NoteData[]> {
+  return apiFetch<NoteData[]>("/api/v1/conversations/notes/");
+}
+
+export function updateNote(
+  id: number,
+  data: Partial<Pick<NoteData, "title" | "content" | "collection">>,
+): Promise<NoteData> {
+  return apiFetch<NoteData>(`/api/v1/conversations/notes/${id}/`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+}
+
+export function deleteNote(id: number): Promise<void> {
+  return apiFetch<void>(`/api/v1/conversations/notes/${id}/`, { method: "DELETE" });
+}
+
+export function bookmarkMessage(
+  id: number,
+  bookmarked: boolean,
+): Promise<{ bookmarked: boolean; message: number }> {
+  return apiFetch<{ bookmarked: boolean; message: number }>(
+    `/api/v1/conversations/messages/${id}/bookmark/`,
+    { method: "POST", body: JSON.stringify({ bookmarked }) },
+  );
+}
+
+export function rateMessage(
+  id: number,
+  rating: "" | "up" | "down",
+): Promise<{ rating: "" | "up" | "down"; message: number }> {
+  return apiFetch<{ rating: "" | "up" | "down"; message: number }>(
+    `/api/v1/conversations/messages/${id}/rate/`,
+    { method: "POST", body: JSON.stringify({ rating }) },
+  );
+}
+
+export interface ReportResponse {
+  reported: boolean;
+  message: number;
+  reason: string;
+  reported_at: string;
+}
+
+export function reportMessage(id: number, reason: string): Promise<ReportResponse> {
+  return apiFetch<ReportResponse>(`/api/v1/conversations/messages/${id}/report/`, {
+    method: "POST",
+    body: JSON.stringify({ reason }),
+  });
+}
+
+export function saveMessageNote(
+  id: number,
+  data: { title?: string; content?: string; collection?: number | null },
+): Promise<NoteData> {
+  return apiFetch<NoteData>(`/api/v1/conversations/messages/${id}/notes/`, {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export interface CollectMessageResponse {
+  created: boolean;
+  item: CollectionItemData;
+  collection: CollectionData;
+}
+
+export function collectMessage(
+  id: number,
+  data: { collection?: number | null; name?: string },
+): Promise<CollectMessageResponse> {
+  return apiFetch<CollectMessageResponse>(`/api/v1/conversations/messages/${id}/collect/`, {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+// --- Guest chat ---
+
+export interface GuestChatResponse {
+  reply: string;
+  provider: string;
+  model: string;
+  power: string;
+  credits: string;
+  limit: number;
+  remaining: number;
+}
+
+export function sendGuestChat(data: {
+  content: string;
+  explanation_style?: ExplanationStyle;
+}): Promise<GuestChatResponse> {
+  return apiFetch<GuestChatResponse>("/api/v1/ai/guest/chat/", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+// --- Billing ---
+
+export interface PlanData {
+  id: number;
+  code: string;
+  name: string;
+  monthly_credits: string;
+  price_bdt: string;
+  max_power: ChatPower;
+  features: string[];
+  is_default: boolean;
+  is_active: boolean;
+  sort_order: number;
+}
+
+export interface SubscriptionData {
+  id: number;
+  plan: PlanData;
+  status: string;
+  current_period_start: string;
+  current_period_end: string;
+  cancel_at_period_end: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface WalletPricing {
+  usd_to_bdt_rate: string;
+  service_fee_percent: string;
+  embedding_model: string;
+}
+
+export interface WalletData {
+  id: number;
+  free_credits: string;
+  paid_credits: string;
+  reserved_free: string;
+  reserved_paid: string;
+  available_free: string;
+  available_paid: string;
+  total_available: string;
+  subscription: SubscriptionData;
+  pricing: WalletPricing;
+  updated_at: string;
+}
+
+export type UsageStatus = "reserved" | "completed" | "released" | "failed";
+
+export interface UsageRecordData {
+  id: number;
+  reference: string;
+  ai_request: number | null;
+  conversation: number | null;
+  message: number | null;
+  task: string;
+  provider: string;
+  model_id: string;
+  prompt_tokens: number;
+  completion_tokens: number;
+  cached_tokens: number;
+  embedding_tokens: number;
+  image_count: number;
+  tool_units: number;
+  cost_usd: string;
+  credits: string;
+  status: UsageStatus;
+  created_at: string;
+}
+
+export type CreditPool = "free" | "paid";
+
+export interface CreditTransactionData {
+  id: number;
+  kind: string;
+  pool: CreditPool;
+  amount: string;
+  balance_free_after: string;
+  balance_paid_after: string;
+  reference: string;
+  description: string;
+  created_at: string;
+}
+
+export function fetchWallet(): Promise<WalletData> {
+  return apiFetch<WalletData>("/api/v1/billing/wallet/");
+}
+
+export function fetchUsageRecords(): Promise<UsageRecordData[]> {
+  return apiFetch<UsageRecordData[]>("/api/v1/billing/usage/");
+}
+
+export function fetchCreditTransactions(): Promise<CreditTransactionData[]> {
+  return apiFetch<CreditTransactionData[]>("/api/v1/billing/transactions/");
+}
+
+export function fetchPlans(): Promise<PlanData[]> {
+  return apiFetch<PlanData[]>("/api/v1/billing/plans/");
+}
+
+export function fetchSubscription(): Promise<SubscriptionData> {
+  return apiFetch<SubscriptionData>("/api/v1/billing/subscription/");
+}
+
+export function switchPlan(plan: string): Promise<WalletData> {
+  return apiFetch<WalletData>("/api/v1/billing/subscription/", {
+    method: "POST",
+    body: JSON.stringify({ plan }),
+  });
 }

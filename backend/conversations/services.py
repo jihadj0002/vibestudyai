@@ -2,13 +2,42 @@
 
 from __future__ import annotations
 
-from .models import Conversation, Message, MessageRole, MessageStatus
+from .models import Conversation, ExplanationStyle, Message, MessageRole, MessageStatus
 
 SYSTEM_PROMPT = (
     "You are VibeStudyAI, a patient academic tutor. Explain concepts clearly, "
     "show the steps of mathematical derivations, and use Markdown with LaTeX "
     "($...$ inline, $$...$$ display) for mathematics."
 )
+
+EXPLANATION_STYLE_PROMPTS = {
+    ExplanationStyle.SIMPLE.value: (
+        "Explain in simple, accessible language, avoiding unnecessary jargon and defining "
+        "key terms briefly."
+    ),
+    ExplanationStyle.DETAILED.value: (
+        "Give a thorough, detailed explanation with definitions, context, and fully worked "
+        "reasoning."
+    ),
+    ExplanationStyle.FACULTY.value: (
+        "Explain like a university faculty member: precise terminology, formal structure, "
+        "justified steps, and relevant academic context."
+    ),
+    ExplanationStyle.DERIVATION.value: (
+        "Derive every mathematical result step by step, stating assumptions and justifying "
+        "each transformation."
+    ),
+    ExplanationStyle.EXAM.value: (
+        "Answer in an exam-focused format: key points, common pitfalls, and a concise model answer."
+    ),
+    ExplanationStyle.REVISION_NOTES.value: (
+        "Organize the answer as concise revision notes with short headings and bullet points."
+    ),
+    ExplanationStyle.ANALOGIES.value: (
+        "Use concrete examples and analogies to make the idea intuitive, then connect them "
+        "back to the formal concept."
+    ),
+}
 
 TITLE_MAX_LENGTH = 60
 PREVIEW_MAX_LENGTH = 120
@@ -97,6 +126,23 @@ def message_siblings(message: Message) -> list[Message]:
     )
 
 
+def resolve_explanation_style(conversation: Conversation) -> str:
+    style = (conversation.explanation_style or "").strip()
+    if style in EXPLANATION_STYLE_PROMPTS:
+        return style
+    if conversation.owner_id:
+        from accounts.models import StudentProfile
+
+        preferred = (
+            StudentProfile.objects.filter(user_id=conversation.owner_id)
+            .values_list("preferred_explanation_style", flat=True)
+            .first()
+        )
+        if preferred in EXPLANATION_STYLE_PROMPTS:
+            return preferred
+    return ""
+
+
 def build_llm_messages(conversation: Conversation, parent: Message | None) -> list[dict[str, str]]:
     """Assemble the chat history for the active branch up to ``parent``."""
     system_parts = [SYSTEM_PROMPT]
@@ -106,6 +152,9 @@ def build_llm_messages(conversation: Conversation, parent: Message | None) -> li
     if conversation.topic_id:
         topic = conversation.topic
         system_parts.append(f"Active topic: {topic.title}.")
+    style = resolve_explanation_style(conversation)
+    if style:
+        system_parts.append(f"Explanation style: {EXPLANATION_STYLE_PROMPTS[style]}")
     messages: list[dict[str, str]] = [{"role": "system", "content": " ".join(system_parts)}]
     for item in path_messages(parent):
         if item.role not in {MessageRole.USER, MessageRole.ASSISTANT}:

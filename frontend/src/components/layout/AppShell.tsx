@@ -78,7 +78,7 @@ export function AppShell() {
           ))}
         </nav>
         <div className="border-t border-border p-4 text-xs text-muted-foreground">
-          v0.1.0 · Day 5
+          v0.1.0 · Day 7
         </div>
       </aside>
 

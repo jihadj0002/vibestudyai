@@ -1,6 +1,7 @@
 # Core web framework
 Django>=5.2,<6.0
 djangorestframework>=3.16,<4.0
+drf-spectacular>=0.28,<1.0
 django-cors-headers>=4.6
 whitenoise>=6.8
 python-dotenv>=1.0

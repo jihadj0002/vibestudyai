@@ -84,6 +84,11 @@ export function LoginPage() {
               {t.common.signUp}
             </Link>
           </p>
+          <p className="mt-3 text-center text-xs">
+            <Link to="/guest" className="font-medium text-primary hover:underline">
+              {t.home.guestCta}
+            </Link>
+          </p>
         </CardContent>
       </Card>
     </div>

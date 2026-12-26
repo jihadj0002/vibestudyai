@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import threading
 import time
 
@@ -11,12 +12,15 @@ from django.utils import timezone
 
 from ai_engine.gateway import AllProvidersFailed, StreamDelta, StreamDone, get_gateway
 from ai_engine.models import Task
+from billing import services as billing_services
+from billing.models import ReservationStatus
 
 from .models import Conversation, Message, MessageRole, MessageStatus
 from .services import build_llm_messages
 
 CANCEL_POLL_SECONDS = 0.4
 
+logger = logging.getLogger(__name__)
 _lock = threading.Lock()
 _stop_events: dict[int, threading.Event] = {}
 _running: set[int] = set()
@@ -47,6 +51,24 @@ def _cleanup(message_id: int) -> None:
         _stop_events.pop(message_id, None)
 
 
+def _release_chat_reservation(reservation) -> None:
+    if reservation is None:
+        return
+    try:
+        billing_services.release_reservation(reservation)
+    except Exception:
+        logger.exception("Failed to release billing reservation %s", reservation.pk)
+
+
+def _release_for_message(message_id: int) -> None:
+    try:
+        reservation = billing_services.reservation_for_message(message_id)
+        if reservation is not None and reservation.status == ReservationStatus.RESERVED:
+            _release_chat_reservation(reservation)
+    except Exception:
+        logger.exception("Failed to look up billing reservation for message %s", message_id)
+
+
 def _thread_target(message_id: int, stop_event: threading.Event) -> None:
     try:
         close_old_connections()
@@ -60,6 +82,7 @@ def _thread_target(message_id: int, stop_event: threading.Event) -> None:
             error=f"generation worker failed: {type(exc).__name__}: {exc}"[:2000],
             updated_at=timezone.now(),
         )
+        _release_for_message(message_id)
     finally:
         _cleanup(message_id)
         close_old_connections()
@@ -116,20 +139,22 @@ def run_generation(message_id: int, stop_event: threading.Event) -> None:
     if message is None or message.role != MessageRole.ASSISTANT:
         return
     if message.status not in {MessageStatus.PENDING, MessageStatus.STREAMING}:
+        _release_for_message(message_id)
         return
+    reservation = billing_services.reservation_for_message(message.pk)
     conversation = message.conversation
 
     message.content = ""
     message.error = ""
     _save_progress(message, status=MessageStatus.STREAMING)
 
-    llm_messages = build_llm_messages(conversation, message.parent)
-    gateway = get_gateway()
     done: StreamDone | None = None
     cancelled = False
     last_cancel_check = time.monotonic()
 
     try:
+        llm_messages = build_llm_messages(conversation, message.parent)
+        gateway = get_gateway()
         for event in gateway.stream(
             Task.CHAT,
             llm_messages,
@@ -154,6 +179,7 @@ def run_generation(message_id: int, stop_event: threading.Event) -> None:
 
         if cancelled:
             _save_progress(message, status=MessageStatus.STOPPED)
+            _release_chat_reservation(reservation)
             return
         if done is None:
             raise RuntimeError("AI gateway stream ended without a final event.")
@@ -188,9 +214,27 @@ def run_generation(message_id: int, stop_event: threading.Event) -> None:
             updated_at=now,
             last_message_at=now,
         )
+        if reservation is not None:
+            try:
+                done_model = getattr(done, "model", None)
+                billing_services.record_chat_usage(
+                    reservation,
+                    provider=done.provider,
+                    model_id=getattr(done_model, "model_id", ""),
+                    usage=done.usage,
+                    cost_usd=done.cost_usd,
+                    credits=done.credits,
+                    message=message,
+                    ai_request=done.request,
+                )
+            except Exception:
+                logger.exception("Failed to settle billing for message %s", message.pk)
+                _release_chat_reservation(reservation)
     except AllProvidersFailed as exc:
         message.error = str(exc)[:2000]
         _save_progress(message, status=MessageStatus.ERROR)
+        _release_chat_reservation(reservation)
     except Exception as exc:
         message.error = f"{type(exc).__name__}: {exc}"[:2000]
         _save_progress(message, status=MessageStatus.ERROR)
+        _release_chat_reservation(reservation)

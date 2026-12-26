@@ -1,6 +1,8 @@
 import { AlertCircle, CheckCircle2, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useI18n } from "@/i18n";
 import { fetchHealth, type HealthResponse } from "@/lib/api";
@@ -118,6 +120,18 @@ export function HomePage() {
           <CardTitle>{t.home.nextTitle}</CardTitle>
           <CardDescription>{t.home.nextBody}</CardDescription>
         </CardHeader>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t.home.guestCta}</CardTitle>
+          <CardDescription>{t.home.guestHint}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Link to="/guest">
+            <Button variant="outline">{t.home.guestCta}</Button>
+          </Link>
+        </CardContent>
       </Card>
     </div>
   );

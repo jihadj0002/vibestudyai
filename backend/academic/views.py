@@ -1,4 +1,5 @@
 from django.db.models import Q
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
@@ -12,11 +13,16 @@ from .models import (
     TopicPrerequisite,
 )
 from .serializers import (
+    CatalogueSelectionSerializer,
     CourseDetailSerializer,
+    CourseDuplicateSerializer,
     CourseSerializer,
     CrossCourseTopicLinkSerializer,
+    TopicDetailSerializer,
     TopicPrerequisiteSerializer,
+    TopicProgressPayloadSerializer,
     TopicProgressUpdateSerializer,
+    TopicRowSerializer,
     TopicSerializer,
     progress_payload,
 )
@@ -70,6 +76,17 @@ def _owner_topic(user, pk: int):
 # --- Courses ---
 
 
+@extend_schema(
+    methods=["GET"],
+    operation_id="academic_courses_list",
+    responses=CourseSerializer(many=True),
+)
+@extend_schema(
+    methods=["POST"],
+    operation_id="academic_courses_create",
+    request=CourseSerializer,
+    responses={201: CourseSerializer},
+)
 @api_view(["GET", "POST"])
 @permission_classes([IsAuthenticated])
 def courses_view(request):
@@ -94,6 +111,20 @@ def courses_view(request):
     return Response(CourseSerializer(queryset, many=True, context=context).data)
 
 
+@extend_schema(
+    methods=["GET"],
+    operation_id="academic_courses_retrieve",
+    responses=CourseDetailSerializer,
+)
+@extend_schema(
+    methods=["PATCH"],
+    request=CourseSerializer,
+    responses=CourseSerializer,
+)
+@extend_schema(
+    methods=["DELETE"],
+    responses={204: OpenApiResponse(description="Course deleted.")},
+)
 @api_view(["GET", "PATCH", "DELETE"])
 @permission_classes([IsAuthenticated])
 def course_detail_view(request, pk: int):
@@ -119,6 +150,7 @@ def course_detail_view(request, pk: int):
     return Response(CourseSerializer(course, context={"request": request}).data)
 
 
+@extend_schema(request=None, responses={201: CourseDuplicateSerializer})
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def course_duplicate_view(request, pk: int):
@@ -135,6 +167,12 @@ def course_duplicate_view(request, pk: int):
 # --- Topics ---
 
 
+@extend_schema(methods=["GET"], responses=TopicRowSerializer(many=True))
+@extend_schema(
+    methods=["POST"],
+    request=TopicSerializer,
+    responses={201: TopicSerializer},
+)
 @api_view(["GET", "POST"])
 @permission_classes([IsAuthenticated])
 def course_topics_view(request, pk: int):
@@ -156,6 +194,16 @@ def course_topics_view(request, pk: int):
     )
 
 
+@extend_schema(methods=["GET"], responses=TopicDetailSerializer)
+@extend_schema(
+    methods=["PATCH"],
+    request=TopicSerializer,
+    responses=TopicSerializer,
+)
+@extend_schema(
+    methods=["DELETE"],
+    responses={204: OpenApiResponse(description="Topic deleted.")},
+)
 @api_view(["GET", "PATCH", "DELETE"])
 @permission_classes([IsAuthenticated])
 def topic_detail_view(request, pk: int):
@@ -191,6 +239,12 @@ def topic_detail_view(request, pk: int):
 # --- Topic prerequisites ---
 
 
+@extend_schema(methods=["GET"], responses=TopicPrerequisiteSerializer(many=True))
+@extend_schema(
+    methods=["POST"],
+    request=TopicPrerequisiteSerializer,
+    responses={201: TopicPrerequisiteSerializer},
+)
 @api_view(["GET", "POST"])
 @permission_classes([IsAuthenticated])
 def topic_prerequisites_view(request, pk: int):
@@ -216,6 +270,7 @@ def topic_prerequisites_view(request, pk: int):
     )
 
 
+@extend_schema(responses={204: OpenApiResponse(description="Prerequisite removed.")})
 @api_view(["DELETE"])
 @permission_classes([IsAuthenticated])
 def topic_prerequisite_delete_view(request, pk: int, prereq_pk: int):
@@ -232,6 +287,12 @@ def topic_prerequisite_delete_view(request, pk: int, prereq_pk: int):
 # --- Per-student progress ---
 
 
+@extend_schema(methods=["GET"], responses=TopicProgressPayloadSerializer)
+@extend_schema(
+    methods=["POST"],
+    request=TopicProgressUpdateSerializer,
+    responses=TopicProgressPayloadSerializer,
+)
 @api_view(["GET", "POST"])
 @permission_classes([IsAuthenticated])
 def topic_progress_view(request, pk: int):
@@ -253,6 +314,13 @@ def topic_progress_view(request, pk: int):
     return Response(progress_payload(user, topic))
 
 
+@extend_schema(
+    request=None,
+    responses={
+        200: TopicProgressPayloadSerializer,
+        400: OpenApiResponse(description="Nothing to undo."),
+    },
+)
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def topic_progress_undo_view(request, pk: int):
@@ -269,6 +337,12 @@ def topic_progress_undo_view(request, pk: int):
 # --- Cross-course topic links ---
 
 
+@extend_schema(methods=["GET"], responses=CrossCourseTopicLinkSerializer(many=True))
+@extend_schema(
+    methods=["POST"],
+    request=CrossCourseTopicLinkSerializer,
+    responses={201: CrossCourseTopicLinkSerializer},
+)
 @api_view(["GET", "POST"])
 @permission_classes([IsAuthenticated])
 def topic_links_view(request):
@@ -282,6 +356,7 @@ def topic_links_view(request):
     return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
+@extend_schema(responses={204: OpenApiResponse(description="Topic link deleted.")})
 @api_view(["DELETE"])
 @permission_classes([IsAuthenticated])
 def topic_link_detail_view(request, pk: int):
@@ -295,6 +370,12 @@ def topic_link_detail_view(request, pk: int):
 # --- Catalogue selection ---
 
 
+@extend_schema(
+    parameters=[
+        OpenApiParameter("q", str, description="Search catalogue courses by name or code."),
+    ],
+    responses=CourseSerializer(many=True),
+)
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def catalogue_view(request):
@@ -313,6 +394,16 @@ def catalogue_view(request):
     return Response(CourseSerializer(queryset, many=True, context=context).data)
 
 
+@extend_schema(
+    methods=["POST"],
+    request=None,
+    responses=CatalogueSelectionSerializer,
+)
+@extend_schema(
+    methods=["DELETE"],
+    request=None,
+    responses=CatalogueSelectionSerializer,
+)
 @api_view(["POST", "DELETE"])
 @permission_classes([IsAuthenticated])
 def catalogue_select_view(request, pk: int):

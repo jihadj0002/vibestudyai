@@ -7,6 +7,7 @@ from django.core.mail import send_mail
 from django.template.loader import render_to_string
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
+from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import status, throttling
 from rest_framework.decorators import api_view, permission_classes, throttle_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -18,7 +19,12 @@ from . import lockout
 from .models import StudentProfile
 from .serializers import (
     AcademicAffiliationSerializer,
+    AccessTokenSerializer,
+    DetailSerializer,
+    EmailVerifyConfirmSerializer,
+    GoogleLoginSerializer,
     LoginSerializer,
+    MeSerializer,
     PasswordResetConfirmSerializer,
     PasswordResetRequestSerializer,
     RegisterSerializer,
@@ -91,6 +97,14 @@ def _build_token_response(user):
 # --- Register ---
 
 
+@extend_schema(
+    request=RegisterSerializer,
+    responses={
+        201: TokenResponseSerializer,
+        400: OpenApiResponse(description="Validation error."),
+    },
+    auth=[],
+)
 @api_view(["POST"])
 @permission_classes([AllowAny])
 @throttle_classes([RegisterAnonThrottle])
@@ -108,6 +122,15 @@ def register_view(request):
 # --- Login ---
 
 
+@extend_schema(
+    request=LoginSerializer,
+    responses={
+        200: TokenResponseSerializer,
+        400: OpenApiResponse(description="Invalid credentials."),
+        429: OpenApiResponse(description="Too many failed attempts."),
+    },
+    auth=[],
+)
 @api_view(["POST"])
 @permission_classes([AllowAny])
 @throttle_classes([throttling.AnonRateThrottle])
@@ -137,6 +160,7 @@ def login_view(request):
 # --- Logout ---
 
 
+@extend_schema(request=None, responses=DetailSerializer)
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def logout_view(request):
@@ -159,6 +183,14 @@ class RefreshRateThrottle(throttling.AnonRateThrottle):
     rate = "5/min"
 
 
+@extend_schema(
+    request=None,
+    responses={
+        200: AccessTokenSerializer,
+        401: OpenApiResponse(description="Refresh token missing, invalid or expired."),
+    },
+    auth=[],
+)
 @api_view(["POST"])
 @permission_classes([AllowAny])
 @throttle_classes([RefreshAnonThrottle])
@@ -191,6 +223,7 @@ def refresh_view(request):
 # --- Me ---
 
 
+@extend_schema(responses=MeSerializer)
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def me_view(request):
@@ -206,6 +239,12 @@ def me_view(request):
 # --- Profile ---
 
 
+@extend_schema(methods=["GET"], responses=StudentProfileSerializer)
+@extend_schema(
+    methods=["PATCH"],
+    request=StudentProfileSerializer,
+    responses=StudentProfileSerializer,
+)
 @api_view(["GET", "PATCH"])
 @permission_classes([IsAuthenticated])
 def profile_view(request):
@@ -222,6 +261,12 @@ def profile_view(request):
 # --- Academic Affiliations ---
 
 
+@extend_schema(methods=["GET"], responses=AcademicAffiliationSerializer(many=True))
+@extend_schema(
+    methods=["POST"],
+    request=AcademicAffiliationSerializer,
+    responses={201: AcademicAffiliationSerializer},
+)
 @api_view(["GET", "POST"])
 @permission_classes([IsAuthenticated])
 def affiliations_view(request):
@@ -234,6 +279,16 @@ def affiliations_view(request):
     return Response(AcademicAffiliationSerializer(qs, many=True).data)
 
 
+@extend_schema(methods=["GET"], responses=AcademicAffiliationSerializer)
+@extend_schema(
+    methods=["PATCH"],
+    request=AcademicAffiliationSerializer,
+    responses=AcademicAffiliationSerializer,
+)
+@extend_schema(
+    methods=["DELETE"],
+    responses={204: OpenApiResponse(description="Affiliation deleted.")},
+)
 @api_view(["GET", "PATCH", "DELETE"])
 @permission_classes([IsAuthenticated])
 def affiliation_detail_view(request, pk: int):
@@ -259,6 +314,15 @@ class GoogleLoginRateThrottle(throttling.AnonRateThrottle):
     rate = "10/min"
 
 
+@extend_schema(
+    request=GoogleLoginSerializer,
+    responses={
+        200: TokenResponseSerializer,
+        400: OpenApiResponse(description="Missing or invalid Google ID token."),
+        501: OpenApiResponse(description="Google sign-in is not configured."),
+    },
+    auth=[],
+)
 @api_view(["POST"])
 @permission_classes([AllowAny])
 @throttle_classes([GoogleLoginAnonThrottle])
@@ -320,6 +384,11 @@ class PasswordResetRateThrottle(throttling.AnonRateThrottle):
     rate = "3/5min"
 
 
+@extend_schema(
+    request=PasswordResetRequestSerializer,
+    responses=DetailSerializer,
+    auth=[],
+)
 @api_view(["POST"])
 @permission_classes([AllowAny])
 @throttle_classes([PasswordResetAnonThrottle])
@@ -344,6 +413,14 @@ def password_reset_request_view(request):
     return Response({"detail": "If this email exists, a reset link has been sent."})
 
 
+@extend_schema(
+    request=PasswordResetConfirmSerializer,
+    responses={
+        200: DetailSerializer,
+        400: OpenApiResponse(description="Invalid or expired reset link."),
+    },
+    auth=[],
+)
 @api_view(["POST"])
 @permission_classes([AllowAny])
 @throttle_classes([PasswordResetAnonThrottle])
@@ -368,6 +445,7 @@ def password_reset_confirm_view(request):
 # --- Email Verification ---
 
 
+@extend_schema(request=None, responses=DetailSerializer)
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def email_verify_send_view(request):
@@ -386,6 +464,14 @@ def email_verify_send_view(request):
     return Response({"detail": "Verification email sent."})
 
 
+@extend_schema(
+    request=EmailVerifyConfirmSerializer,
+    responses={
+        200: DetailSerializer,
+        400: OpenApiResponse(description="Invalid or expired verification link."),
+    },
+    auth=[],
+)
 @api_view(["POST"])
 @permission_classes([AllowAny])
 def email_verify_confirm_view(request):

@@ -1,3 +1,4 @@
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from .models import (
@@ -11,6 +12,23 @@ from .models import (
     TopicStatus,
 )
 from .services import course_progress_summary, topic_rows
+
+
+class TopicRowSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    parent = serializers.IntegerField(allow_null=True)
+    title = serializers.CharField()
+    description = serializers.CharField(allow_blank=True)
+    position = serializers.IntegerField()
+    status = serializers.ChoiceField(choices=TopicStatus.choices)
+    confidence = serializers.IntegerField()
+    updated_by = serializers.CharField(allow_blank=True)
+    prerequisites = serializers.ListField(child=serializers.IntegerField())
+
+
+class CatalogueSelectionSerializer(serializers.Serializer):
+    course = serializers.IntegerField()
+    is_selected = serializers.BooleanField()
 
 
 class CourseSerializer(serializers.ModelSerializer):
@@ -74,18 +92,25 @@ class CourseSerializer(serializers.ModelSerializer):
         request = self.context["request"]
         return Course.objects.create(owner=request.user, is_catalogue=False, **validated_data)
 
-    def get_is_selected(self, obj):
+    def get_is_selected(self, obj) -> bool:
         selected_ids = self.context.get("selected_ids")
         if selected_ids is not None:
             return obj.pk in selected_ids
         user = self.context["request"].user
         return StudentCourse.objects.filter(user=user, course=obj).exists()
 
-    def get_topic_count(self, obj):
+    def get_topic_count(self, obj) -> int:
         return obj.topics.count()
 
-    def get_progress(self, obj):
+    def get_progress(self, obj) -> dict:
         return course_progress_summary(self.context["request"].user, obj)
+
+
+class CourseDuplicateSerializer(CourseSerializer):
+    topics_cloned = serializers.IntegerField()
+
+    class Meta(CourseSerializer.Meta):
+        fields = (*CourseSerializer.Meta.fields, "topics_cloned")
 
 
 class CourseDetailSerializer(CourseSerializer):
@@ -94,6 +119,7 @@ class CourseDetailSerializer(CourseSerializer):
     class Meta(CourseSerializer.Meta):
         fields = (*CourseSerializer.Meta.fields, "topics")
 
+    @extend_schema_field(TopicRowSerializer(many=True))
     def get_topics(self, obj):
         return topic_rows(self.context["request"].user, obj)
 
@@ -149,6 +175,23 @@ class TopicProgressEventSerializer(serializers.ModelSerializer):
     class Meta:
         model = TopicProgressEvent
         fields = ("id", "from_status", "to_status", "actor", "note", "created_at")
+
+
+class TopicProgressPayloadSerializer(serializers.Serializer):
+    topic = serializers.IntegerField()
+    status = serializers.ChoiceField(choices=TopicStatus.choices)
+    confidence = serializers.IntegerField()
+    updated_by = serializers.CharField(allow_blank=True)
+    updated_at = serializers.DateTimeField(allow_null=True)
+    history = TopicProgressEventSerializer(many=True)
+
+
+class TopicDetailSerializer(TopicSerializer):
+    progress = TopicProgressPayloadSerializer()
+    prerequisites = serializers.ListField(child=serializers.IntegerField())
+
+    class Meta(TopicSerializer.Meta):
+        fields = (*TopicSerializer.Meta.fields, "progress", "prerequisites")
 
 
 class TopicPrerequisiteSerializer(serializers.ModelSerializer):

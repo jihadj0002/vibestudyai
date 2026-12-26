@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     "corsheaders",
     "rest_framework",
     "rest_framework_simplejwt",
+    "drf_spectacular",
     "rest_framework_simplejwt.token_blacklist",
     # local apps
     "core",
@@ -158,6 +159,19 @@ REST_FRAMEWORK = {
     },
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "VibeStudyAI API",
+    "DESCRIPTION": (
+        "Academic AI tutoring platform API: accounts, courses, conversations, "
+        "billing, and AI gateway."
+    ),
+    "VERSION": APP_VERSION,
+    "SERVE_INCLUDE_SCHEMA": False,
+    "COMPONENT_SPLIT_REQUEST": True,
+    "SWAGGER_UI_SETTINGS": {"persistAuthorization": True},
 }
 
 SIMPLE_JWT = {
@@ -192,6 +206,15 @@ AI_REQUEST_TIMEOUT_SECONDS = int(os.environ.get("AI_REQUEST_TIMEOUT_SECONDS", "6
 # Chat streaming (Day 5). Background generation keeps running if the client drops.
 CHAT_GENERATION_BACKGROUND = env_bool("CHAT_GENERATION_BACKGROUND", True)
 CHAT_STREAM_TIMEOUT_SECONDS = int(os.environ.get("CHAT_STREAM_TIMEOUT_SECONDS", "300"))
+CHAT_RESERVATION_MAX_TOKENS = int(os.environ.get("CHAT_RESERVATION_MAX_TOKENS", "2048"))
+GUEST_CHAT_LIMIT = int(os.environ.get("GUEST_CHAT_LIMIT", "3"))
+
+CELERY_BEAT_SCHEDULE = {
+    "billing-reset-monthly-credits": {
+        "task": "billing.tasks.reset_monthly_credits",
+        "schedule": 60 * 60 * 24,
+    },
+}
 
 # Frontend (Vite dev server) origins. On deploy Django serves the built frontend,
 # but these are also needed for an optional Firebase Hosting frontend.

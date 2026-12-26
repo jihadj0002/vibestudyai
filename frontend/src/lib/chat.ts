@@ -1,4 +1,19 @@
-import { API_BASE, type MessageData, type MessageSiblingData } from "@/lib/api";
+import {
+  API_BASE,
+  type ExplanationStyle,
+  type MessageData,
+  type MessageSiblingData,
+} from "@/lib/api";
+
+export const EXPLANATION_STYLES: Exclude<ExplanationStyle, "">[] = [
+  "simple",
+  "detailed",
+  "faculty",
+  "derivation",
+  "exam",
+  "revision_notes",
+  "analogies",
+];
 
 export interface SseEvent {
   event: string;

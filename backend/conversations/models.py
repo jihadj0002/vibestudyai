@@ -1,5 +1,6 @@
 """Conversations and the branching message tree."""
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 
@@ -13,6 +14,21 @@ class MessageRole(models.TextChoices):
     ASSISTANT = "assistant", "Assistant"
 
 
+class ExplanationStyle(models.TextChoices):
+    SIMPLE = "simple", "Simple explanation"
+    DETAILED = "detailed", "Detailed explanation"
+    FACULTY = "faculty", "Faculty-style explanation"
+    DERIVATION = "derivation", "Mathematical derivation"
+    EXAM = "exam", "Exam-oriented explanation"
+    REVISION_NOTES = "revision_notes", "Short revision notes"
+    ANALOGIES = "analogies", "Examples and analogies"
+
+
+class MessageRating(models.TextChoices):
+    UP = "up", "Helpful"
+    DOWN = "down", "Not helpful"
+
+
 class MessageStatus(models.TextChoices):
     PENDING = "pending", "Pending"
     STREAMING = "streaming", "Streaming"
@@ -23,6 +39,28 @@ class MessageStatus(models.TextChoices):
 
 class MessageQuerySet(OwnershipQuerySet):
     owner_field = "conversation__owner"
+
+
+class ConversationFolder(models.Model):
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="conversation_folders",
+    )
+    name = models.CharField(max_length=80)
+    color = models.CharField(max_length=20, blank=True, default="")
+    position = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["position", "name", "id"]
+        constraints = [
+            models.UniqueConstraint(fields=["owner", "name"], name="conv_unique_folder_name"),
+        ]
+
+    def __str__(self) -> str:
+        return self.name
 
 
 class Conversation(OwnedModel):
@@ -48,7 +86,17 @@ class Conversation(OwnedModel):
         blank=True,
         related_name="conversations",
     )
+    folder = models.ForeignKey(
+        ConversationFolder,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="conversations",
+    )
     power = models.CharField(max_length=10, choices=Power.choices, default=Power.AUTO.value)
+    explanation_style = models.CharField(
+        max_length=24, choices=ExplanationStyle.choices, blank=True, default=""
+    )
     current_leaf = models.ForeignKey(
         "conversations.Message",
         on_delete=models.SET_NULL,
@@ -139,3 +187,103 @@ class Message(models.Model):
                 raise ValidationError({"parent": "Message tree cannot contain a cycle."})
             seen.add(node.pk)
             node = node.parent
+
+
+class MessageBookmark(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="message_bookmarks"
+    )
+    message = models.ForeignKey(Message, on_delete=models.CASCADE, related_name="bookmarks")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "message"], name="conv_unique_message_bookmark"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"Bookmark({self.user_id}, {self.message_id})"
+
+
+class MessageFeedback(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="message_feedback"
+    )
+    message = models.ForeignKey(Message, on_delete=models.CASCADE, related_name="feedback")
+    rating = models.CharField(max_length=8, choices=MessageRating.choices, blank=True, default="")
+    reported_at = models.DateTimeField(null=True, blank=True)
+    report_reason = models.TextField(blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at", "-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "message"], name="conv_unique_message_feedback"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"Feedback({self.user_id}, {self.message_id}, {self.rating or 'reported'})"
+
+
+class Collection(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="study_collections"
+    )
+    name = models.CharField(max_length=100)
+    description = models.TextField(blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at", "id"]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "name"], name="conv_unique_collection_name"),
+        ]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class CollectionItem(models.Model):
+    collection = models.ForeignKey(Collection, on_delete=models.CASCADE, related_name="items")
+    message = models.ForeignKey(Message, on_delete=models.CASCADE, related_name="collection_items")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["collection", "message"], name="conv_unique_collection_item"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"CollectionItem({self.collection_id}, {self.message_id})"
+
+
+class Note(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="study_notes"
+    )
+    message = models.ForeignKey(
+        Message, on_delete=models.SET_NULL, null=True, blank=True, related_name="notes"
+    )
+    collection = models.ForeignKey(
+        Collection, on_delete=models.SET_NULL, null=True, blank=True, related_name="notes"
+    )
+    title = models.CharField(max_length=200)
+    content = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self) -> str:
+        return self.title

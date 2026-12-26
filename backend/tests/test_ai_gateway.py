@@ -235,6 +235,7 @@ def test_seed_gateway_mock_and_openrouter_routes_are_idempotent():
 def test_seed_gateway_command_and_auto_provider(settings):
     from io import StringIO
 
+    settings.OPENROUTER_API_KEYS = []
     out = StringIO()
     call_command("seed_gateway", "--provider", "mock", stdout=out)
     assert "Seeded AI gateway: provider=mock" in out.getvalue()

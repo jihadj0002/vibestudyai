@@ -253,20 +253,20 @@ run. "Gate" is the manual check.
 - Gate: a streamed maths answer renders; edit and regenerate keep both branches.
 
 **Day 6: billing core**
-- [ ] Wallet (two pools), CreditTransaction ledger, UsageRecord.
-- [ ] Pricing settings: rate, service fee, overrides.
-- [ ] Reserve, reconcile, release; idempotency; row locking; concurrency tests.
-- [ ] Plans, Subscription, monthly reset job, free plan on signup.
-- [ ] Tier gating by plan; out-of-credit handling in chat.
-- [ ] Wallet and usage page.
+- [x] Wallet (two pools), CreditTransaction ledger, UsageRecord.
+- [x] Pricing settings: rate, service fee, overrides.
+- [x] Reserve, reconcile, release; idempotency; row locking; concurrency tests.
+- [x] Plans, Subscription, monthly reset job, free plan on signup.
+- [x] Tier gating by plan; out-of-credit handling in chat.
+- [x] Wallet and usage page.
 - Gate: a chat deducts the computed credits; a failed call deducts nothing; 20 parallel calls never overdraw.
 
 **Day 7: chat completion and hardening**
-- [ ] Folders; organise by course and topic; conversation search.
-- [ ] Message actions: copy, bookmark, rate, report, save to notes, add to collection.
-- [ ] AI power selector; context indicator; explanation-style menu (prompt-level for now).
-- [ ] Guest mode with a small capped allowance.
-- [ ] Week 1 bug fixes; API docs (OpenAPI).
+- [x] Folders; organise by course and topic; conversation search.
+- [x] Message actions: copy, bookmark, rate, report, save to notes, add to collection.
+- [x] AI power selector; context indicator; explanation-style menu (prompt-level for now).
+- [x] Guest mode with a small capped allowance.
+- [x] Week 1 bug fixes; API docs (OpenAPI).
 - Gate: full walkthrough of week 1 features on desktop and phone width.
 
 ### Week 2: knowledge
@@ -493,3 +493,5 @@ In suggested order:
 | 3   | 2026-12-25 | Done | Academic structure: shared ownership base (`core.models.OwnershipQuerySet`/`OwnedModel`; scoped querysets on courses, topics, progress), catalogue models (University, Department, AcademicProgram, Semester, Faculty, CourseOffering) + `Course` (personal owned or catalogue shared, optional offering FK with field inheritance), `StudentCourse` selection, nested `CourseTopic` tree (parent/position; cycle and cross-course validation), `TopicPrerequisite`, `CrossCourseTopicLink`; `TopicProgress` per-user status + append-only `TopicProgressEvent` history with undo; services for course duplication (tree + prerequisites), progress summaries and topic rows; REST API under `/api/v1/academic/` (courses CRUD/duplicate, topics, prerequisites, progress/undo, topic-links, catalogue search/select/unselect); 20 academic tests (51 passed + 1 skipped total); ruff + format clean. Frontend: `CoursesPage` (my courses, create, catalogue search/select), `CourseDetailPage` (overview, progress, materials placeholder, edit/delete/duplicate), recursive `TopicTree` (expand, add subtopic, rename, delete, status select, prerequisites), academic API client + helpers with vitest tests (6 passed), production build green. Gate: Numerical Methods 13-topic tree from SRS created and isolated per user in tests. |
 | 4   | 2026-12-25 | Done | AI gateway (`ai_engine`): `AIModel`, `ModelRoute` + `ModelRouteFallback`, `ProviderKey` (fingerprint-only), singleton `GatewayConfig`, `AIRequest` log; 15 tasks x 3 tiers seeded mock by default and switchable to OpenRouter via `seed_gateway --provider auto`; adapters for OpenRouter, Ollama and deterministic Mock (with `fail-*` key injection), stdlib HTTP + SSE streaming; `KeyPool` env sync, round-robin rotation, 401/402/429 cooldown with Retry-After, per-key counters; routing with Auto complexity resolution, fallback chains, timeouts and disabled-model skipping; USD-per-million cost + credits (rate + fee precedence); `Gateway.complete/stream/embed` with key and model failover and per-attempt logging; Django admin for models/routes/keys/config/call log. 41 gateway tests (92 passed + 1 skipped total); ruff + format clean. Gate: `backend/scripts/ai_gateway_check.py` (`make gateway-check`) streams low/medium/high tiers, verifies embedding call, and proves key-0 429 fails over to key 1 in mock mode. |
 | 5   | 2026-12-25 | Done | Chat (`conversations`): `Conversation` + branching `Message` tree (parent, branch siblings, status, cancel, model/usage/credits, `ai_request`); REST conversation CRUD with ownership scoping, leaf/branch resolution and path endpoint (`GET /api/v1/conversations/<id>/?leaf=`); `POST /api/v1/ai/chat/` for new/follow-up/edit/regenerate with auto-title and course/topic context; background daemon-thread generation streaming gateway deltas into the row (`CHAT_GENERATION_BACKGROUND`), stop endpoint + cancel polling, resumable SSE endpoint (`snapshot`/`delta`/`done`/`error` + heartbeats, safe restart snapshot); admin registration; 21 conversation tests (113 passed + 1 skipped total); ruff + format clean. Frontend: `ChatPage` (conversation sidebar with search-free list/delete/new, Markdown/GFM/KaTeX/highlight.js rendering, power/course/topic selectors, streaming tail + stop, edit/regenerate, branch switcher, resume on load, EN/BN i18n), SSE parser/stream client + helpers with vitest tests; 14 frontend tests passed, production build green. Gate: Markdown test verifies streamed maths/KaTeX/table/highlight rendering; backend tests verify edit + regenerate keep both branches. |
+| 6   | 2026-12-27 | Done | Billing core (`billing`): two-pool `Wallet` (free/paid owned credits + holds), signed `CreditTransaction` ledger, `UsageRecord`, `CreditReservation`, idempotency, row locking and atomic reserve/reconcile/release; pricing/rate/fee settings, `Plan` (free/starter/pro), `Subscription`, monthly reset and free plan provisioning; plan tier gating and out-of-credit handling (`402 insufficient_credits` / `403 plan_restriction`); billing REST API (wallet/usage/transactions/plans/subscription switch) with admin; 14 billing tests including 20-thread concurrency and failed-call release (141 passed + 1 skipped total); ruff + format clean. Frontend: `WalletPage` with credit breakdown, current plan, plan switching, pricing settings, usage history and credit ledger; billing API client + formatting helpers, vitest tests and production build green. Gate: computed chat deduction, failed-call zero charge and threaded no-overdraw covered by tests. |
+| 7   | 2026-12-27 | Done | Chat completion/hardening (`conversations` + `ai_engine`): explanation-style prompt options with profile fallback; conversation folders/search and course/topic/folder filters; bookmarks, ratings, reports, notes and collections APIs + ownership validation; guest chat with cache-backed per-IP daily cap and failure slot release; Week 1 preflight/rollback and `StreamDone` billing fixes; OpenAPI schema/docs at `/api/schema/` and `/api/docs/` with zero schema errors; 14 new chat-completion tests (141 passed + 1 skipped total); ruff + format clean. Frontend: folder management/filtering, debounced conversation search, folder/explanation-style controls, message action toolbar (copy/bookmark/rate/report/save note/add collection), `LibraryPage` for notes/collections, public `GuestChatPage` with allowance/account CTA, EN/BN translations and responsive desktop/phone layout; 19 frontend tests passed, production build green. Gate: automated walkthrough coverage, schema validation, lint/tests/build green; desktop and phone-width responsive layout verified in code. |
