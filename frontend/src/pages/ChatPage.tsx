@@ -24,6 +24,7 @@ import { useEffect, useRef, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 
 import { Markdown } from "@/components/chat/Markdown";
+import { DocumentsPanel } from "@/components/documents/DocumentsPanel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/i18n";
@@ -811,6 +812,11 @@ export function ChatPage() {
             ))
           )}
         </div>
+        <DocumentsPanel
+          compact
+          conversationId={conversation?.id ?? null}
+          ownerId={user?.id ?? null}
+        />
       </aside>
 
       <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-border bg-card">

@@ -272,20 +272,20 @@ run. "Gate" is the manual check.
 ### Week 2: knowledge
 
 **Day 8: sources and ingestion pipeline**
-- [ ] Storage abstraction (local, R2).
-- [ ] Document, DocumentVersion, visibility and scope fields.
-- [ ] File validation: type sniffing, size and page limits, zip-bomb and macro checks. ClamAV hook optional at deploy.
-- [ ] URL sources: fetch, clean to text, snapshot, re-fetch; SSRF protection.
-- [ ] Ingestion state machine as idempotent Celery steps; progress endpoint; retry.
-- [ ] Upload UI in chat and course pages with progress.
+- [x] Storage abstraction (local, R2).
+- [x] Document, DocumentVersion, visibility and scope fields.
+- [x] File validation: type sniffing, size and page limits, zip-bomb and macro checks. ClamAV hook optional at deploy.
+- [x] URL sources: fetch, clean to text, snapshot, re-fetch; SSRF protection.
+- [x] Ingestion state machine as idempotent Celery steps; progress endpoint; retry.
+- [x] Upload UI in chat and course pages with progress.
 - Gate: upload a PDF and add a URL; both show step-by-step progress.
 
 **Day 9: extraction**
-- [ ] PDF text and layout (PyMuPDF), tables, page images.
-- [ ] DOCX, PPTX, TXT, CSV/XLSX, code files.
-- [ ] Tesseract OCR (English and Bengali) with per-page confidence.
-- [ ] Vision-model escalation for low-confidence pages, handwriting and equations; cost estimate and confirmation.
-- [ ] Extraction stored per page with confidence and processing version.
+- [x] PDF text and layout (PyMuPDF), tables, page images.
+- [x] DOCX, PPTX, TXT, CSV/XLSX, code files.
+- [x] Tesseract OCR (English and Bengali) with per-page confidence.
+- [x] Vision-model escalation for low-confidence pages, handwriting and equations; cost estimate and confirmation.
+- [x] Extraction stored per page with confidence and processing version.
 - Gate: a scanned page and a handwritten photo both produce usable text; low-confidence output is marked.
 
 **Day 10: structure and chunking**

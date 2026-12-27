@@ -3,8 +3,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 
 import { TopicTree } from "@/components/academic/TopicTree";
+import { DocumentsPanel } from "@/components/documents/DocumentsPanel";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useI18n } from "@/i18n";
@@ -343,12 +344,7 @@ export function CourseDetailPage() {
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base">{t.courses.materials}</CardTitle>
-          <CardDescription>{t.courses.materialsHint}</CardDescription>
-        </CardHeader>
-      </Card>
+      <DocumentsPanel courseId={course.id} ownerId={user.id} canUpload={isOwner} />
 
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">

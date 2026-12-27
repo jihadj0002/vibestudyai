@@ -4,7 +4,15 @@ import os
 from urllib.parse import urlparse
 
 from .base import *  # noqa: F403
-from .base import env_bool, env_list
+from .base import (
+    R2_ACCESS_KEY_ID,
+    R2_BUCKET_NAME,
+    R2_ENDPOINT_URL,
+    R2_REGION,
+    R2_SECRET_ACCESS_KEY,
+    env_bool,
+    env_list,
+)
 
 DEBUG = env_bool("DJANGO_DEBUG", default=False)
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
@@ -57,11 +65,11 @@ STORAGES = {
     "default": {
         "BACKEND": "storages.backends.s3.S3Storage",
         "OPTIONS": {
-            "access_key": os.environ.get("R2_ACCESS_KEY_ID"),
-            "secret_key": os.environ.get("R2_SECRET_ACCESS_KEY"),
-            "bucket_name": os.environ.get("R2_BUCKET_NAME"),
-            "endpoint_url": os.environ.get("R2_ENDPOINT_URL"),
-            "region_name": os.environ.get("R2_REGION", "auto"),
+            "access_key": R2_ACCESS_KEY_ID,
+            "secret_key": R2_SECRET_ACCESS_KEY,
+            "bucket_name": R2_BUCKET_NAME,
+            "endpoint_url": R2_ENDPOINT_URL,
+            "region_name": R2_REGION,
         },
     },
     "staticfiles": {
@@ -79,6 +87,7 @@ X_FRAME_OPTIONS = "DENY"
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS")
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 
+DOCUMENT_STORAGE_BACKEND = os.environ.get("DOCUMENT_STORAGE_BACKEND", "r2")
 VECTOR_BACKEND = "pgvector"
 SEARCH_BACKEND = "postgres_fts"
 

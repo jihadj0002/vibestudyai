@@ -28,3 +28,12 @@ sentry-sdk>=2.20
 # Auth
 djangorestframework-simplejwt>=5.5
 google-auth>=2.36
+
+# Documents and extraction (Days 8-9)
+PyMuPDF>=1.24,<3
+python-docx>=1.1
+python-pptx>=1.0
+openpyxl>=3.1
+Pillow>=10
+pytesseract>=0.3.13
+beautifulsoup4>=4.12

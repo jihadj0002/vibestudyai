@@ -277,6 +277,102 @@ interface Messages {
     saved: string;
     errorFallback: string;
   };
+  documents: {
+    title: string;
+    subtitle: string;
+    fileTab: string;
+    urlTab: string;
+    chooseFile: string;
+    noFile: string;
+    titlePlaceholder: string;
+    contentHint: string;
+    contentHints: {
+      auto: string;
+      handwriting: string;
+      equation: string;
+    };
+    upload: string;
+    uploading: string;
+    urlPlaceholder: string;
+    addUrl: string;
+    addingUrl: string;
+    loading: string;
+    noDocuments: string;
+    errorFallback: string;
+    statuses: {
+      pending: string;
+      processing: string;
+      needs_confirmation: string;
+      ready: string;
+      failed: string;
+    };
+    jobStatuses: {
+      pending: string;
+      running: string;
+      awaiting_confirmation: string;
+      completed: string;
+      failed: string;
+    };
+    stepStatuses: {
+      pending: string;
+      running: string;
+      waiting: string;
+      completed: string;
+      skipped: string;
+      failed: string;
+    };
+    steps: {
+      validate: string;
+      store: string;
+      fetch: string;
+      clean: string;
+      snapshot: string;
+      extract: string;
+      ocr: string;
+      vision: string;
+      finalize: string;
+    };
+    progress: string;
+    download: string;
+    delete: string;
+    confirmDelete: string;
+    retry: string;
+    refetch: string;
+    viewPages: string;
+    hidePages: string;
+    pagesTitle: string;
+    pageLabel: string;
+    lowConfidence: string;
+    lowConfidenceCount: string;
+    visionReviewTitle: string;
+    visionReviewHint: string;
+    visionEstimate: string;
+    visionCandidate: string;
+    visionApprove: string;
+    visionDecline: string;
+    visionApproving: string;
+    visionDeclining: string;
+    visionCompleted: string;
+    visionDeclined: string;
+    visionPending: string;
+    method: string;
+    confidence: string;
+    noText: string;
+    sourceUpload: string;
+    sourceUrl: string;
+    scopes: {
+      personal: string;
+      course: string;
+      conversation: string;
+    };
+    visibilities: {
+      private: string;
+      course: string;
+      public: string;
+    };
+    show: string;
+    hide: string;
+  };
   placeholder: {
     comingSoon: string;
   };
@@ -361,7 +457,7 @@ const messages: Record<Lang, Messages> = {
       edit: "Edit course",
       overview: "Overview",
       materials: "Materials",
-      materialsHint: "Uploads, extracted text and searchable materials arrive on Day 8.",
+      materialsHint: "Upload PDFs, images or add a web page. Extracted text and page-level confidence appear here.",
       personal: "Personal",
       catalogueBadge: "Catalogue",
       select: "Select",
@@ -562,6 +658,102 @@ const messages: Record<Lang, Messages> = {
       saved: "Saved.",
       errorFallback: "Request failed",
     },
+    documents: {
+      title: "Materials",
+      subtitle: "Upload files or add a web page. Follow each ingestion step and review low-confidence pages.",
+      fileTab: "Upload file",
+      urlTab: "From URL",
+      chooseFile: "Choose file",
+      noFile: "No file selected",
+      titlePlaceholder: "Title (optional)",
+      contentHint: "Content hint",
+      contentHints: {
+        auto: "Auto-detect",
+        handwriting: "Handwriting",
+        equation: "Equations / maths",
+      },
+      upload: "Upload",
+      uploading: "Uploading…",
+      urlPlaceholder: "https://example.com/lecture-notes",
+      addUrl: "Add URL",
+      addingUrl: "Adding…",
+      loading: "Loading materials…",
+      noDocuments: "No materials yet. Upload a PDF, photo or add a URL to get started.",
+      errorFallback: "Request failed",
+      statuses: {
+        pending: "Pending",
+        processing: "Processing",
+        needs_confirmation: "Needs confirmation",
+        ready: "Ready",
+        failed: "Failed",
+      },
+      jobStatuses: {
+        pending: "Queued",
+        running: "Processing",
+        awaiting_confirmation: "Awaiting vision confirmation",
+        completed: "Completed",
+        failed: "Failed",
+      },
+      stepStatuses: {
+        pending: "Pending",
+        running: "Running",
+        waiting: "Waiting",
+        completed: "Done",
+        skipped: "Skipped",
+        failed: "Failed",
+      },
+      steps: {
+        validate: "Validate file",
+        store: "Store securely",
+        fetch: "Fetch URL",
+        clean: "Clean content",
+        snapshot: "Save snapshot",
+        extract: "Extract content",
+        ocr: "OCR pages",
+        vision: "Vision review",
+        finalize: "Finalize",
+      },
+      progress: "Progress",
+      download: "Download",
+      delete: "Delete",
+      confirmDelete: "Delete this material and its extracted pages?",
+      retry: "Retry",
+      refetch: "Re-fetch URL",
+      viewPages: "View extracted text",
+      hidePages: "Hide extracted text",
+      pagesTitle: "Extracted pages",
+      pageLabel: "Page {page}",
+      lowConfidence: "Low confidence",
+      lowConfidenceCount: "{count} low-confidence page(s)",
+      visionReviewTitle: "Vision review needed",
+      visionReviewHint: "Some pages have low OCR confidence or may contain handwriting or equations. Confirm before the vision model transcribes them.",
+      visionEstimate: "Estimated cost: {credits} credits (${usd}, ৳{bdt}) for {pages} page(s) using {model}.",
+      visionCandidate: "Page {page} · confidence {confidence}% · {reasons}",
+      visionApprove: "Approve vision review",
+      visionDecline: "Use OCR text as-is",
+      visionApproving: "Approving…",
+      visionDeclining: "Continuing…",
+      visionCompleted: "Vision review completed",
+      visionDeclined: "Vision review declined",
+      visionPending: "Waiting for your confirmation",
+      method: "Method",
+      confidence: "Confidence",
+      noText: "No text extracted for this page.",
+      sourceUpload: "Upload",
+      sourceUrl: "URL",
+      scopes: {
+        personal: "Personal",
+        course: "Course",
+        conversation: "Conversation",
+      },
+      visibilities: {
+        private: "Private",
+        course: "Course",
+        public: "Public",
+      },
+      show: "Show",
+      hide: "Hide",
+    },
     placeholder: {
       comingSoon: "This module is scaffolded and arrives in a later day of the plan.",
     },
@@ -641,7 +833,7 @@ const messages: Record<Lang, Messages> = {
       edit: "কোর্স সম্পাদনা",
       overview: "পরিক্রমা",
       materials: "ম্যাটেরিয়াল",
-      materialsHint: "আপলোড, এক্সট্র্যাক্ট করা টেক্সট ও অনুসন্ধানযোগ্য ম্যাটেরিয়াল অষ্টম দিনে যোগ হবে।",
+      materialsHint: "PDF, ছবি আপলোড করুন বা ওয়েব পেজ যোগ করুন। নিষ্কাশিত টেক্সট ও প্রতিটি পৃষ্ঠার আস্থা এখানে দেখা যাবে।",
       personal: "ব্যক্তিগত",
       catalogueBadge: "ক্যাটালগ",
       select: "নির্বাচন করুন",
@@ -841,6 +1033,102 @@ const messages: Record<Lang, Messages> = {
       backToChat: "চ্যাটে ফিরুন",
       saved: "সংরক্ষিত হয়েছে।",
       errorFallback: "অনুরোধ ব্যর্থ হয়েছে",
+    },
+    documents: {
+      title: "ম্যাটেরিয়াল",
+      subtitle: "ফাইল আপলোড করুন বা ওয়েব পেজ যোগ করুন। প্রতিটি ধাপ দেখুন এবং কম আস্থার পেজ পর্যালোচনা করুন।",
+      fileTab: "ফাইল আপলোড",
+      urlTab: "URL থেকে",
+      chooseFile: "ফাইল বাছাই করুন",
+      noFile: "কোনো ফাইল নির্বাচিত হয়নি",
+      titlePlaceholder: "শিরোনাম (ঐচ্ছিক)",
+      contentHint: "কনটেন্টের ধরন",
+      contentHints: {
+        auto: "স্বয়ংক্রিয়",
+        handwriting: "হাতের লেখা",
+        equation: "সমীকরণ / গণিত",
+      },
+      upload: "আপলোড",
+      uploading: "আপলোড হচ্ছে…",
+      urlPlaceholder: "https://example.com/lecture-notes",
+      addUrl: "URL যোগ করুন",
+      addingUrl: "যোগ হচ্ছে…",
+      loading: "ম্যাটেরিয়াল লোড হচ্ছে…",
+      noDocuments: "এখনও কোনো ম্যাটেরিয়াল নেই। শুরু করতে PDF, ছবি আপলোড করুন বা URL যোগ করুন।",
+      errorFallback: "অনুরোধ ব্যর্থ হয়েছে",
+      statuses: {
+        pending: "অপেক্ষমাণ",
+        processing: "প্রক্রিয়াধীন",
+        needs_confirmation: "নিশ্চিতকরণ প্রয়োজন",
+        ready: "প্রস্তুত",
+        failed: "ব্যর্থ",
+      },
+      jobStatuses: {
+        pending: "সারিতে",
+        running: "প্রক্রিয়াধীন",
+        awaiting_confirmation: "ভিশন নিশ্চিতকরণের অপেক্ষায়",
+        completed: "সম্পন্ন",
+        failed: "ব্যর্থ",
+      },
+      stepStatuses: {
+        pending: "অপেক্ষমাণ",
+        running: "চলছে",
+        waiting: "অপেক্ষায়",
+        completed: "সম্পন্ন",
+        skipped: "বাদ পড়েছে",
+        failed: "ব্যর্থ",
+      },
+      steps: {
+        validate: "ফাইল যাচাই",
+        store: "নিরাপদে সংরক্ষণ",
+        fetch: "URL আনা",
+        clean: "কনটেন্ট পরিষ্কার",
+        snapshot: "স্ন্যাপশট সংরক্ষণ",
+        extract: "কনটেন্ট নিষ্কাশন",
+        ocr: "পেজ OCR",
+        vision: "ভিশন পর্যালোচনা",
+        finalize: "চূড়ান্তকরণ",
+      },
+      progress: "অগ্রগতি",
+      download: "ডাউনলোড",
+      delete: "মুছুন",
+      confirmDelete: "এই ম্যাটেরিয়াল ও এর নিষ্কাশিত পেজ মুছে ফেলবেন?",
+      retry: "আবার চেষ্টা",
+      refetch: "URL আবার আনুন",
+      viewPages: "নিষ্কাশিত টেক্সট দেখুন",
+      hidePages: "নিষ্কাশিত টেক্সট লুকান",
+      pagesTitle: "নিষ্কাশিত পেজ",
+      pageLabel: "পৃষ্ঠা {page}",
+      lowConfidence: "কম আস্থা",
+      lowConfidenceCount: "{count}টি কম-আস্থার পৃষ্ঠা",
+      visionReviewTitle: "ভিশন পর্যালোচনা প্রয়োজন",
+      visionReviewHint: "কিছু পৃষ্ঠায় OCR আস্থা কম বা হাতের লেখা/সমীকরণ থাকতে পারে। ভিশন মডেল দিয়ে ট্রান্সক্রাইব করার আগে নিশ্চিত করুন।",
+      visionEstimate: "আনুমানিক খরচ: {pages} পৃষ্ঠার জন্য {model} দিয়ে {credits} ক্রেডিট (${usd}, ৳{bdt})।",
+      visionCandidate: "পৃষ্ঠা {page} · আস্থা {confidence}% · {reasons}",
+      visionApprove: "ভিশন পর্যালোচনা অনুমোদন",
+      visionDecline: "OCR টেক্সট রেখে দিন",
+      visionApproving: "অনুমোদন হচ্ছে…",
+      visionDeclining: "চলছে…",
+      visionCompleted: "ভিশন পর্যালোচনা সম্পন্ন",
+      visionDeclined: "ভিশন পর্যালোচনা প্রত্যাখ্যাত",
+      visionPending: "আপনার নিশ্চিতকরণের অপেক্ষায়",
+      method: "পদ্ধতি",
+      confidence: "আস্থা",
+      noText: "এই পৃষ্ঠা থেকে কোনো টেক্সট পাওয়া যায়নি।",
+      sourceUpload: "আপলোড",
+      sourceUrl: "URL",
+      scopes: {
+        personal: "ব্যক্তিগত",
+        course: "কোর্স",
+        conversation: "কথোপকথন",
+      },
+      visibilities: {
+        private: "ব্যক্তিগত",
+        course: "কোর্স",
+        public: "সবার জন্য",
+      },
+      show: "দেখুন",
+      hide: "লুকান",
     },
     placeholder: {
       comingSoon: "এই মডিউলের কাঠামো তৈরি হয়েছে, প্ল্যানের পরবর্তী দিনে এটি যুক্ত হবে।",

@@ -214,6 +214,10 @@ CELERY_BEAT_SCHEDULE = {
         "task": "billing.tasks.reset_monthly_credits",
         "schedule": 60 * 60 * 24,
     },
+    "heartbeat-every-minute": {
+        "task": "core.tasks.heartbeat",
+        "schedule": 60.0,
+    },
 }
 
 # Frontend (Vite dev server) origins. On deploy Django serves the built frontend,
@@ -239,12 +243,50 @@ CELERY_TASK_TRACK_STARTED = True
 CELERY_TASK_ALWAYS_EAGER = env_bool("CELERY_TASK_ALWAYS_EAGER", False)
 CELERY_TASK_EAGER_PROPAGATES = True
 
-CELERY_BEAT_SCHEDULE = {
-    "heartbeat-every-minute": {
-        "task": "core.tasks.heartbeat",
-        "schedule": 60.0,
-    },
-}
+# Documents, ingestion and extraction (Days 8-9)
+DOCUMENT_MAX_UPLOAD_BYTES = int(os.environ.get("DOCUMENT_MAX_UPLOAD_BYTES", 50 * 1024 * 1024))
+DOCUMENT_MAX_PAGES = int(os.environ.get("DOCUMENT_MAX_PAGES", "500"))
+DOCUMENT_MAX_ZIP_ENTRIES = int(os.environ.get("DOCUMENT_MAX_ZIP_ENTRIES", "5000"))
+DOCUMENT_MAX_ZIP_UNCOMPRESSED_BYTES = int(
+    os.environ.get("DOCUMENT_MAX_ZIP_UNCOMPRESSED_BYTES", str(300 * 1024 * 1024))
+)
+DOCUMENT_MAX_ZIP_RATIO = float(os.environ.get("DOCUMENT_MAX_ZIP_RATIO", "200"))
+INGESTION_MAX_ATTEMPTS = int(os.environ.get("INGESTION_MAX_ATTEMPTS", "3"))
+DOCUMENT_STORAGE_BACKEND = os.environ.get(
+    "DOCUMENT_STORAGE_BACKEND", "local" if APP_ENV == "local" else "r2"
+)
+R2_ACCESS_KEY_ID = os.environ.get("R2_ACCESS_KEY_ID", "")
+R2_SECRET_ACCESS_KEY = os.environ.get("R2_SECRET_ACCESS_KEY", "")
+R2_BUCKET_NAME = os.environ.get("R2_BUCKET_NAME", "")
+R2_ENDPOINT_URL = os.environ.get("R2_ENDPOINT_URL", "")
+R2_REGION = os.environ.get("R2_REGION", "auto")
+CLAMAV_HOST = os.environ.get("CLAMAV_HOST", "")
+CLAMAV_PORT = int(os.environ.get("CLAMAV_PORT", "3310"))
+
+# URL sources: SSRF-safe fetch limits.
+URL_FETCH_TIMEOUT_SECONDS = float(os.environ.get("URL_FETCH_TIMEOUT_SECONDS", "15"))
+URL_FETCH_MAX_BYTES = int(os.environ.get("URL_FETCH_MAX_BYTES", 5 * 1024 * 1024))
+URL_FETCH_MAX_REDIRECTS = int(os.environ.get("URL_FETCH_MAX_REDIRECTS", "5"))
+URL_FETCH_ALLOW_PRIVATE_HOSTS = env_bool("URL_FETCH_ALLOW_PRIVATE_HOSTS", False)
+URL_FETCH_ALLOWED_PORTS = [int(port) for port in env_list("URL_FETCH_ALLOWED_PORTS", "80,443")]
+URL_FETCH_USER_AGENT = os.environ.get("URL_FETCH_USER_AGENT", "VibeStudyAI-DocumentFetcher/1.0")
+
+# OCR / extraction (Day 9). Local dev falls back to binaries installed in .venv.
+TESSERACT_CMD = os.environ.get("TESSERACT_CMD", "")
+if not TESSERACT_CMD:
+    _venv_tesseract = REPO_ROOT / ".venv" / "bin" / "tesseract"
+    TESSERACT_CMD = str(_venv_tesseract) if _venv_tesseract.exists() else "tesseract"
+TESSERACT_DATA_DIR = os.environ.get("TESSERACT_DATA_DIR", "")
+if not TESSERACT_DATA_DIR:
+    _venv_tessdata = REPO_ROOT / ".venv" / "share" / "tessdata"
+    TESSERACT_DATA_DIR = str(_venv_tessdata) if _venv_tessdata.exists() else ""
+OCR_LANGUAGES = os.environ.get("OCR_LANGUAGES", "eng+ben")
+OCR_LOW_CONFIDENCE_THRESHOLD = float(os.environ.get("OCR_LOW_CONFIDENCE_THRESHOLD", "0.75"))
+PDF_PAGE_IMAGE_DPI = int(os.environ.get("PDF_PAGE_IMAGE_DPI", "110"))
+OCR_IMAGE_DPI = int(os.environ.get("OCR_IMAGE_DPI", "200"))
+VISION_ESTIMATE_PROMPT_TOKENS = int(os.environ.get("VISION_ESTIMATE_PROMPT_TOKENS", "1100"))
+VISION_ESTIMATE_COMPLETION_TOKENS = int(os.environ.get("VISION_ESTIMATE_COMPLETION_TOKENS", "500"))
+VISION_MAX_TOKENS = int(os.environ.get("VISION_MAX_TOKENS", "1200"))
 
 # Structured JSON logging to stdout with a request ID on every line.
 LOGGING = {

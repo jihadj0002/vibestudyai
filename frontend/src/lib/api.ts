@@ -15,10 +15,11 @@ export class ApiError extends Error {
 }
 
 async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
+  const isFormData = typeof FormData !== "undefined" && options?.body instanceof FormData;
   const res = await fetch(`${API_BASE}${path}`, {
     credentials: "include",
     headers: {
-      "Content-Type": "application/json",
+      ...(isFormData ? {} : { "Content-Type": "application/json" }),
       Accept: "application/json",
       ...(options?.headers as Record<string, string> | undefined),
     },
@@ -816,4 +817,332 @@ export function switchPlan(plan: string): Promise<WalletData> {
     method: "POST",
     body: JSON.stringify({ plan }),
   });
+}
+
+// --- Documents, ingestion and extraction ---
+
+export type DocumentSourceType = "upload" | "url";
+export type DocumentScope = "personal" | "course" | "conversation";
+export type DocumentVisibility = "private" | "course" | "public";
+export type DocumentStatus =
+  | "pending"
+  | "processing"
+  | "needs_confirmation"
+  | "ready"
+  | "failed";
+export type IngestionJobStatus =
+  | "pending"
+  | "running"
+  | "awaiting_confirmation"
+  | "completed"
+  | "failed";
+export type IngestionStepKey =
+  | "validate"
+  | "store"
+  | "fetch"
+  | "clean"
+  | "snapshot"
+  | "extract"
+  | "ocr"
+  | "vision"
+  | "finalize";
+export type IngestionStepStatus =
+  | "pending"
+  | "running"
+  | "waiting"
+  | "completed"
+  | "skipped"
+  | "failed";
+export type ExtractionStatus =
+  | "pending"
+  | "running"
+  | "awaiting_confirmation"
+  | "completed"
+  | "failed";
+export type VisionStatus =
+  | "none"
+  | "pending"
+  | "approved"
+  | "declined"
+  | "completed"
+  | "failed";
+export type ContentHint = "auto" | "handwriting" | "equation";
+
+export interface IngestionStepData {
+  key: IngestionStepKey;
+  label: string;
+  status: IngestionStepStatus;
+  detail: string;
+  started_at: string | null;
+  finished_at: string | null;
+}
+
+export interface IngestionJobData {
+  id: number;
+  version: number | null;
+  source_type: DocumentSourceType;
+  status: IngestionJobStatus;
+  progress: number;
+  steps: IngestionStepData[];
+  attempt: number;
+  max_attempts: number;
+  error: string;
+  started_at: string | null;
+  finished_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface VisionCandidateData {
+  page_number: number;
+  reasons: string[];
+  confidence: number;
+  text_preview: string;
+}
+
+export interface VisionEstimateData {
+  available?: boolean;
+  error?: string;
+  pages?: number;
+  page_numbers?: number[];
+  provider?: string;
+  model?: string;
+  prompt_tokens?: number;
+  completion_tokens?: number;
+  estimated_cost_usd?: string;
+  estimated_cost_bdt?: string;
+  estimated_credits?: string;
+  usd_to_bdt_rate?: string;
+  service_fee_percent?: string;
+  actual_cost_usd?: string;
+  actual_credits?: string;
+}
+
+export interface ExtractionRunData {
+  id: number;
+  version: number;
+  status: ExtractionStatus;
+  processing_version: string;
+  page_count: number;
+  average_confidence: number | null;
+  low_confidence_pages: number;
+  vision_candidates: VisionCandidateData[];
+  vision_estimate: VisionEstimateData;
+  vision_status: VisionStatus;
+  vision_attempt: number;
+  error: string;
+  started_at: string | null;
+  finished_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DocumentVersionData {
+  id: number;
+  version: number;
+  source_type: DocumentSourceType;
+  original_filename: string;
+  content_type: string;
+  kind: string;
+  size_bytes: number;
+  page_count: number | null;
+  source_url: string;
+  final_url: string;
+  sha256: string;
+  etag: string;
+  last_modified: string;
+  is_current: boolean;
+  fetched_at: string | null;
+  created_at: string;
+  file_url: string;
+}
+
+export interface DocumentData {
+  id: number;
+  uuid: string;
+  owner: number;
+  title: string;
+  course: number | null;
+  conversation: number | null;
+  source_type: DocumentSourceType;
+  source_url: string;
+  visibility: DocumentVisibility;
+  scope: DocumentScope;
+  status: DocumentStatus;
+  current_version: DocumentVersionData | null;
+  latest_job: IngestionJobData | null;
+  latest_extraction: ExtractionRunData | null;
+  page_count: number;
+  low_confidence_pages: number;
+  can_confirm_vision: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DocumentDetailData extends DocumentData {
+  versions: DocumentVersionData[];
+}
+
+export interface ExtractedPageData {
+  id: number;
+  page_number: number;
+  text: string;
+  layout: unknown[];
+  tables: unknown[];
+  method: string;
+  confidence: number;
+  low_confidence: boolean;
+  vision_recommended: boolean;
+  vision_reason: string;
+  language: string;
+  processing_version: string;
+  metadata: Record<string, unknown>;
+  image_url: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface IngestionProgressData {
+  document_id: number;
+  document_status: DocumentStatus;
+  job: IngestionJobData | null;
+  extraction: ExtractionRunData | null;
+  can_confirm_vision: boolean;
+}
+
+export interface DocumentFilters {
+  course?: number;
+  conversation?: number;
+  scope?: DocumentScope;
+  status?: DocumentStatus;
+  source_type?: DocumentSourceType;
+  visibility?: DocumentVisibility;
+  q?: string;
+}
+
+export interface UploadDocumentInput {
+  file: File;
+  title?: string;
+  course?: number | null;
+  conversation?: number | null;
+  visibility?: DocumentVisibility;
+  scope?: DocumentScope;
+  content_hint?: ContentHint;
+}
+
+export interface UrlDocumentInput {
+  url: string;
+  title?: string;
+  course?: number | null;
+  conversation?: number | null;
+  visibility?: DocumentVisibility;
+  scope?: DocumentScope;
+  content_hint?: ContentHint;
+}
+
+export function fetchDocuments(filters: DocumentFilters = {}): Promise<DocumentData[]> {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== undefined && value !== null && value !== "") {
+      params.set(key, String(value));
+    }
+  }
+  const query = params.toString();
+  return apiFetch<DocumentData[]>(`/api/v1/documents/${query ? `?${query}` : ""}`);
+}
+
+export function uploadDocument(input: UploadDocumentInput): Promise<DocumentData> {
+  const form = new FormData();
+  form.append("file", input.file);
+  if (input.title?.trim()) form.append("title", input.title.trim());
+  if (input.course !== undefined && input.course !== null) {
+    form.append("course", String(input.course));
+  }
+  if (input.conversation !== undefined && input.conversation !== null) {
+    form.append("conversation", String(input.conversation));
+  }
+  if (input.visibility) form.append("visibility", input.visibility);
+  if (input.scope) form.append("scope", input.scope);
+  if (input.content_hint) form.append("content_hint", input.content_hint);
+  return apiFetch<DocumentData>("/api/v1/documents/", {
+    method: "POST",
+    body: form,
+  });
+}
+
+export function createUrlDocument(input: UrlDocumentInput): Promise<DocumentData> {
+  const payload: Record<string, unknown> = { url: input.url.trim() };
+  if (input.title?.trim()) payload.title = input.title.trim();
+  if (input.course !== undefined && input.course !== null) payload.course = input.course;
+  if (input.conversation !== undefined && input.conversation !== null) {
+    payload.conversation = input.conversation;
+  }
+  if (input.visibility) payload.visibility = input.visibility;
+  if (input.scope) payload.scope = input.scope;
+  if (input.content_hint) payload.content_hint = input.content_hint;
+  return apiFetch<DocumentData>("/api/v1/documents/url/", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchDocument(id: number): Promise<DocumentDetailData> {
+  return apiFetch<DocumentDetailData>(`/api/v1/documents/${id}/`);
+}
+
+export function updateDocument(
+  id: number,
+  data: Partial<{
+    title: string;
+    course: number | null;
+    conversation: number | null;
+    visibility: DocumentVisibility;
+    scope: DocumentScope;
+  }>,
+): Promise<DocumentDetailData> {
+  return apiFetch<DocumentDetailData>(`/api/v1/documents/${id}/`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+}
+
+export function deleteDocument(id: number): Promise<void> {
+  return apiFetch<void>(`/api/v1/documents/${id}/`, { method: "DELETE" });
+}
+
+export function fetchDocumentProgress(id: number): Promise<IngestionProgressData> {
+  return apiFetch<IngestionProgressData>(`/api/v1/documents/${id}/progress/`);
+}
+
+export function retryDocument(id: number): Promise<IngestionProgressData> {
+  return apiFetch<IngestionProgressData>(`/api/v1/documents/${id}/retry/`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}
+
+export function refetchDocument(id: number): Promise<IngestionProgressData> {
+  return apiFetch<IngestionProgressData>(`/api/v1/documents/${id}/refetch/`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}
+
+export function fetchDocumentPages(id: number, runId?: number): Promise<ExtractedPageData[]> {
+  const query = runId !== undefined ? `?run=${runId}` : "";
+  return apiFetch<ExtractedPageData[]>(`/api/v1/documents/${id}/pages/${query}`);
+}
+
+export function confirmDocumentVision(
+  documentId: number,
+  runId: number,
+  approved: boolean,
+): Promise<IngestionProgressData> {
+  return apiFetch<IngestionProgressData>(
+    `/api/v1/documents/${documentId}/extractions/${runId}/vision/`,
+    {
+      method: "POST",
+      body: JSON.stringify({ approved }),
+    },
+  );
 }
